@@ -58,6 +58,7 @@
             </controls:MapView.ContextFlyout>
         </controls:MapView>
 
+        <views:MapControlsView DataContext="{Binding Controls}" HorizontalAlignment="Right" VerticalAlignment="Top"/>
         <views:LegendView DataContext="{Binding Legend}"/>
         <views:NearestSearchView DataContext="{Binding Nearest}"/>
         <Canvas ClipToBounds="True">

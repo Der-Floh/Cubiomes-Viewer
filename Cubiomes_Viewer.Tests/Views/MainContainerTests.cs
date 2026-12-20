@@ -140,6 +140,21 @@ public sealed class MainContainerTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void MapControls_FloatOnTheMapAndMoveWithItIntoItsWindow()
+    {
+        var controls = _map.GetVisualDescendants().OfType<MapControlsView>().Single();
+        var worldBar = _window.GetVisualDescendants().OfType<WorldBarView>().Single();
+        var inMainWindow = TopLevel.GetTopLevel(controls);
+
+        _main.ToggleMapWindowCommand.Execute(null);
+        HeadlessInput.Render();
+
+        Assert.Same(_window, inMainWindow);
+        Assert.IsType<MapWindow>(TopLevel.GetTopLevel(controls));
+        Assert.DoesNotContain(worldBar.GetVisualDescendants().OfType<Button>(), button => button.Command == _main.Map.ZoomInCommand);
+    }
+
+    [AvaloniaFact]
     public void Undocked_TheMapWindowShowsTheStatusStripOfTheMainWindow()
     {
         _main.ToggleMapWindowCommand.Execute(null);

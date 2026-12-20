@@ -56,6 +56,15 @@ public sealed class WorldBarViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Groups_AtTheDesktopWidth_FitOnOneRow()
+    {
+        var groups = _window.GetVisualDescendants().OfType<WrapPanel>().Where(panel => panel.Classes.Contains("toolbar-group")).ToList();
+
+        Assert.Equal(3, groups.Count);
+        Assert.Single(groups.Select(group => group.Bounds.Y).Distinct());
+    }
+
+    [AvaloniaFact]
     public void RecentMenu_NoSeedOpenedYet_IsDisabled()
     {
         var recent = _window.GetVisualDescendants().OfType<DropDownButton>().Single(button => Equals(button.Content, _worldBar.RecentSeedsLabel));

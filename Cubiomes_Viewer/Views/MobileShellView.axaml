@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:controls="using:Cubiomes_Viewer.Controls"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Cubiomes_Viewer.ViewModels"
              xmlns:views="using:Cubiomes_Viewer.Views"
@@ -28,28 +29,33 @@
             </Border>
         </Panel>
 
-        <ListBox Grid.Row="2" Classes="rail bottom-nav" SelectedIndex="{Binding SelectedPanelIndex}" SelectionMode="Single,Toggle">
-            <ListBox.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <UniformGrid Rows="1"/>
-                </ItemsPanelTemplate>
-            </ListBox.ItemsPanel>
-            <ListBoxItem ToolTip.Tip="{Binding LayersLabel}">
-                <controls:SvgIcon Source="{StaticResource LayersIcon}"/>
-            </ListBoxItem>
-            <ListBoxItem ToolTip.Tip="{Binding SearchLabel}">
-                <controls:SvgIcon Source="{StaticResource SearchIcon}"/>
-            </ListBoxItem>
-            <ListBoxItem ToolTip.Tip="{Binding AnalysisLabel}">
-                <controls:SvgIcon Source="{StaticResource AnalysisIcon}"/>
-            </ListBoxItem>
-            <ListBoxItem ToolTip.Tip="{Binding ExportLabel}">
-                <controls:SvgIcon Source="{StaticResource ExportIcon}"/>
-            </ListBoxItem>
-            <ListBoxItem ToolTip.Tip="{Binding SettingsLabel}">
-                <controls:SvgIcon Source="{StaticResource SettingsIcon}"/>
-            </ListBoxItem>
-        </ListBox>
+        <m3c:NavigationBar Grid.Row="2" Classes="bottom-nav" SelectedIndex="{Binding SelectedPanelIndex}" SelectionMode="Single,Toggle">
+            <m3c:NavigationBarItem ToolTip.Tip="{Binding LayersLabel}" Label="{Binding LayersLabel}">
+                <m3c:NavigationBarItem.Icon>
+                    <controls:SvgIcon Source="{StaticResource LayersIcon}"/>
+                </m3c:NavigationBarItem.Icon>
+            </m3c:NavigationBarItem>
+            <m3c:NavigationBarItem ToolTip.Tip="{Binding SearchLabel}" Label="{Binding SearchLabel}">
+                <m3c:NavigationBarItem.Icon>
+                    <controls:SvgIcon Source="{StaticResource SearchIcon}"/>
+                </m3c:NavigationBarItem.Icon>
+            </m3c:NavigationBarItem>
+            <m3c:NavigationBarItem ToolTip.Tip="{Binding AnalysisLabel}" Label="{Binding AnalysisLabel}">
+                <m3c:NavigationBarItem.Icon>
+                    <controls:SvgIcon Source="{StaticResource AnalysisIcon}"/>
+                </m3c:NavigationBarItem.Icon>
+            </m3c:NavigationBarItem>
+            <m3c:NavigationBarItem ToolTip.Tip="{Binding ExportLabel}" Label="{Binding ExportLabel}">
+                <m3c:NavigationBarItem.Icon>
+                    <controls:SvgIcon Source="{StaticResource ExportIcon}"/>
+                </m3c:NavigationBarItem.Icon>
+            </m3c:NavigationBarItem>
+            <m3c:NavigationBarItem ToolTip.Tip="{Binding SettingsLabel}" Label="{Binding SettingsLabel}">
+                <m3c:NavigationBarItem.Icon>
+                    <controls:SvgIcon Source="{StaticResource SettingsIcon}"/>
+                </m3c:NavigationBarItem.Icon>
+            </m3c:NavigationBarItem>
+        </m3c:NavigationBar>
     </Grid>
 
 </UserControl>

@@ -64,7 +64,11 @@ public sealed class MapHostViewTests : IDisposable
         _host = _services.GetRequiredService<MapHostView>();
         _window = new Window { Width = ViewSize, Height = ViewSize, Content = _host };
         _window.Show();
+        KeepTheMapControlsOffTheDrawnMap();
     }
+
+    /// <summary>The floating map controls would cover a quarter of this small map, whose pixels the tests read.</summary>
+    private void KeepTheMapControlsOffTheDrawnMap() => _host.GetVisualDescendants().OfType<MapControlsView>().Single().IsVisible = false;
 
     public void Dispose()
     {

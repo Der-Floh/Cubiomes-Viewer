@@ -16,23 +16,33 @@
         <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*">
             <Border Classes="rail-column">
                 <Grid RowDefinitions="*,Auto">
-                    <ListBox Classes="rail" SelectedIndex="{Binding SelectedPanelIndex}" SelectionMode="Single,Toggle">
-                        <ListBoxItem ToolTip.Tip="{Binding LayersLabel}">
-                            <controls:SvgIcon Source="{StaticResource LayersIcon}"/>
-                        </ListBoxItem>
-                        <ListBoxItem ToolTip.Tip="{Binding SearchLabel}">
-                            <controls:SvgIcon Source="{StaticResource SearchIcon}"/>
-                        </ListBoxItem>
-                        <ListBoxItem ToolTip.Tip="{Binding AnalysisLabel}">
-                            <controls:SvgIcon Source="{StaticResource AnalysisIcon}"/>
-                        </ListBoxItem>
-                        <ListBoxItem ToolTip.Tip="{Binding ExportLabel}">
-                            <controls:SvgIcon Source="{StaticResource ExportIcon}"/>
-                        </ListBoxItem>
-                        <ListBoxItem ToolTip.Tip="{Binding SettingsLabel}">
-                            <controls:SvgIcon Source="{StaticResource SettingsIcon}"/>
-                        </ListBoxItem>
-                    </ListBox>
+                    <m3c:NavigationRail Classes="rail" SelectedIndex="{Binding SelectedPanelIndex}" SelectionMode="Single,Toggle">
+                        <m3c:NavigationRailItem ToolTip.Tip="{Binding LayersLabel}" Label="{Binding LayersLabel}">
+                            <m3c:NavigationRailItem.Icon>
+                                <controls:SvgIcon Source="{StaticResource LayersIcon}"/>
+                            </m3c:NavigationRailItem.Icon>
+                        </m3c:NavigationRailItem>
+                        <m3c:NavigationRailItem ToolTip.Tip="{Binding SearchLabel}" Label="{Binding SearchLabel}">
+                            <m3c:NavigationRailItem.Icon>
+                                <controls:SvgIcon Source="{StaticResource SearchIcon}"/>
+                            </m3c:NavigationRailItem.Icon>
+                        </m3c:NavigationRailItem>
+                        <m3c:NavigationRailItem ToolTip.Tip="{Binding AnalysisLabel}" Label="{Binding AnalysisLabel}">
+                            <m3c:NavigationRailItem.Icon>
+                                <controls:SvgIcon Source="{StaticResource AnalysisIcon}"/>
+                            </m3c:NavigationRailItem.Icon>
+                        </m3c:NavigationRailItem>
+                        <m3c:NavigationRailItem ToolTip.Tip="{Binding ExportLabel}" Label="{Binding ExportLabel}">
+                            <m3c:NavigationRailItem.Icon>
+                                <controls:SvgIcon Source="{StaticResource ExportIcon}"/>
+                            </m3c:NavigationRailItem.Icon>
+                        </m3c:NavigationRailItem>
+                        <m3c:NavigationRailItem ToolTip.Tip="{Binding SettingsLabel}" Label="{Binding SettingsLabel}">
+                            <m3c:NavigationRailItem.Icon>
+                                <controls:SvgIcon Source="{StaticResource SettingsIcon}"/>
+                            </m3c:NavigationRailItem.Icon>
+                        </m3c:NavigationRailItem>
+                    </m3c:NavigationRail>
                     <m3c:IconButton Grid.Row="1" Classes="rail-button" Command="{Binding ToggleMapWindowCommand}" ToolTip.Tip="{Binding MapWindowLabel}" IsVisible="{Binding CanUndockMap}">
                         <controls:SvgIcon Source="{StaticResource MapWindowIcon}"/>
                     </m3c:IconButton>

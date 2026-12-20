@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:controls="using:Cubiomes_Viewer.Controls"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:Cubiomes_Viewer.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="56" d:DesignHeight="320"
+             x:Class="Cubiomes_Viewer.Views.MapControlsView"
+             x:DataType="vm:MapControlsViewModel">
+
+    <Border Classes="map-controls">
+        <StackPanel Classes="map-controls">
+            <m3c:IconButton Command="{Binding Map.GoBackCommand}" ToolTip.Tip="{Binding BackLabel}" ToolTip.ShowOnDisabled="True">
+                <controls:SvgIcon Source="{StaticResource BackIcon}"/>
+            </m3c:IconButton>
+            <m3c:IconButton Command="{Binding Map.GoForwardCommand}" ToolTip.Tip="{Binding ForwardLabel}" ToolTip.ShowOnDisabled="True">
+                <controls:SvgIcon Source="{StaticResource ForwardIcon}"/>
+            </m3c:IconButton>
+            <m3c:IconButton ToolTip.Tip="{Binding GoToLabel}">
+                <controls:SvgIcon Source="{StaticResource GoToIcon}"/>
+                <m3c:IconButton.Flyout>
+                    <Flyout Placement="LeftEdgeAlignedTop">
+                        <StackPanel Classes="flyout-form">
+                            <controls:LabeledField Label="{Binding GoToXLabel}">
+                                <NumericUpDown Value="{Binding GoToX}" Increment="16" FormatString="0"/>
+                            </controls:LabeledField>
+                            <controls:LabeledField Label="{Binding GoToZLabel}">
+                                <NumericUpDown Value="{Binding GoToZ}" Increment="16" FormatString="0"/>
+                            </controls:LabeledField>
+                            <Button Content="{Binding GoLabel}" Command="{Binding GoToCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                        </StackPanel>
+                    </Flyout>
+                </m3c:IconButton.Flyout>
+            </m3c:IconButton>
+            <m3c:IconButton Command="{Binding Map.GoToOriginCommand}" ToolTip.Tip="{Binding OriginLabel}">
+                <controls:SvgIcon Source="{StaticResource HomeIcon}"/>
+            </m3c:IconButton>
+            <m3c:IconToggleButton IsChecked="{Binding Map.IsPlacingPin}" ToolTip.Tip="{Binding PlacePinLabel}">
+                <controls:SvgIcon Source="{StaticResource PinDropIcon}"/>
+            </m3c:IconToggleButton>
+            <m3c:IconButton Command="{Binding Map.ZoomOutCommand}" ToolTip.Tip="{Binding ZoomOutLabel}">
+                <controls:SvgIcon Source="{StaticResource MinusIcon}"/>
+            </m3c:IconButton>
+            <m3c:IconButton Command="{Binding Map.ZoomInCommand}" ToolTip.Tip="{Binding ZoomInLabel}">
+                <controls:SvgIcon Source="{StaticResource PlusIcon}"/>
+            </m3c:IconButton>
+        </StackPanel>
+    </Border>
+
+</UserControl>

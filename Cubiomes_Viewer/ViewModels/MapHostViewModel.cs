@@ -13,14 +13,17 @@ public sealed partial class MapHostViewModel : ViewModelBase
     public SelectionViewModel Selection { get; }
     public LegendViewModel Legend { get; }
     public NearestSearchViewModel Nearest { get; }
+    public MapControlsViewModel Controls { get; }
 
-    public MapHostViewModel(MapViewModel map, MapMenuViewModel menu, SelectionViewModel selection, LegendViewModel legend, NearestSearchViewModel nearest)
+    public MapHostViewModel(MapViewModel map, MapMenuViewModel menu, SelectionViewModel selection, LegendViewModel legend, NearestSearchViewModel nearest,
+        MapControlsViewModel controls)
     {
         Map = map;
         Menu = menu;
         Selection = selection;
         Legend = legend;
         Nearest = nearest;
+        Controls = controls;
     }
 
     /// <summary>Stops a search for the nearest place, the measurement or the placing of a pin if one is under way, otherwise closes the details of the picked marker.</summary>

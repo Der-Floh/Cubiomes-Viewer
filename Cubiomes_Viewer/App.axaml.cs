@@ -216,6 +216,7 @@ public sealed partial class App : Application
         services.AddSingleton<MapViewModel>();
         services.AddSingleton<StatusBarViewModel>();
         services.AddSingleton<NearestSearchViewModel>();
+        services.AddSingleton<MapControlsViewModel>();
         services.AddSingleton<MapMenuViewModel>();
         services.AddSingleton<ChestLootViewModel>();
         services.AddSingleton<SelectionViewModel>();
