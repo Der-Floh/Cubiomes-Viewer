@@ -3,7 +3,7 @@
     position: absolute;
     height: 100%;
     width: 100%;
-    background: white;
+    background: #f6fbf3;
     font-family: 'Inter', 'Segoe UI', sans-serif;
     flex-direction: column;
     justify-content: center;
@@ -72,15 +72,23 @@
 
 @media (prefers-color-scheme: light) {
     .avalonia-splash {
-        background: #f3f3f3;
-        color: #1f2123;
+        background: #f6fbf3;
+        color: #181d19;
+    }
+
+    .avalonia-splash p {
+        color: #414942;
     }
 }
 
 @media (prefers-color-scheme: dark) {
     .avalonia-splash {
-        background: #1f2123;
-        color: white;
+        background: #0f1511;
+        color: #dfe4dd;
+    }
+
+    .avalonia-splash p {
+        color: #c0c9c0;
     }
 }
 

@@ -48,12 +48,14 @@
             <SolidColorBrush x:Key="WarningColor">#7a5900</SolidColorBrush>
             <SolidColorBrush x:Key="WarningContainerColor">#ffdea2</SolidColorBrush>
             <SolidColorBrush x:Key="OnWarningContainerColor">#5c4200</SolidColorBrush>
+            <SolidColorBrush x:Key="DisabledContainerColor">#1f181d19</SolidColorBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="SuccessColor">#5fce8c</SolidColorBrush>
             <SolidColorBrush x:Key="WarningColor">#f0c048</SolidColorBrush>
             <SolidColorBrush x:Key="WarningContainerColor">#5c4200</SolidColorBrush>
             <SolidColorBrush x:Key="OnWarningContainerColor">#ffdea2</SolidColorBrush>
+            <SolidColorBrush x:Key="DisabledContainerColor">#1fdfe4dd</SolidColorBrush>
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

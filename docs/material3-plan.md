@@ -162,6 +162,7 @@ With the map controls gone from it, the bar fits on one row at 1280 px even at t
   | `danger` | delete actions |
   | `IconButton` | icon-only actions |
 
+- **Fields.** Every field in the panels carries a floating label on its outline. Two fields share a row only when both hold numbers; a drop-down takes the full width, so that its choice is not cut off at the roomy sizes.
 - **Layers.** Structure feature filters become `FilterChip`s, and list rows keep check boxes.
 - **Search.** Condition cards become outlined cards (12 px) with the existing chevron.
 - **Settings.**
@@ -171,7 +172,7 @@ With the map controls gone from it, the bar fits on one row at 1280 px even at t
 - **Popups and messages.**
   - The selection callout becomes an elevated card.
   - The context menu, flyouts and drop-down lists become M3 menus.
-  - Notifications use the library's NotificationCard theme, or a snackbar if that reads better (Phase 4 decides).
+  - Notifications keep the library's notification cards, coloured by kind: information on surface container high, success on primary container, warnings on an amber container of the app's own (M3 has no warning role) and errors on error container.
 - **State layers** (from the library): hover 8 %, pressed 10 %, focus 10 %, and a focus ring.
 
 **Hand cursor.**
@@ -306,3 +307,40 @@ The prototypes changed a throwaway copy, not this branch. Each needed, in order:
 6. A few dense-size styles.
 
 The app built with no other change, and the headless and AOT checks passed.
+
+## 9. Outcome
+
+All six phases are done on this branch, one commit each, with `dotnet test` green after every one (521 UI tests at the end, up from 499).
+
+| Phase | What it brought |
+|---|---|
+| 0 | `HandCursorTests` and the theme resource test, written against the Fluent UI first |
+| 1 | The theme, role brushes, type scale, shapes, emphasis classes and the extended cursor block |
+| 2 | The Density setting (Roomy, Compact), stored with the other settings |
+| 3 | Map controls floating on the map, floating labels in the world bar, the Large biomes chip, the navigation rail and bar |
+| 4 | Segmented Theme and Density, switch rows with their info buttons, expandable rows, floating labels and filter chips in the panels, coloured notification cards |
+| 5 | Splash colours, the README screenshot, the library's notice, Fluent removed, readable disabled buttons |
+
+Decided along the way:
+
+- The theme choice "Follow system" is called "System", to fit its segment.
+- A disabled control shows the arrow cursor, as the library sets it; every enabled one shows the hand.
+- Settings rows are an app control, `SettingSwitch`: the library's switch row has no place for the info button.
+
+Library and framework quirks the app works around, each where it applies:
+
+- Disabled buttons: the library fades the whole container, label included, to 12 %, which leaves the label at about 5 %. The app fades only the container, so the label stays at the M3 38 %.
+- The notification area's own template for text also draws the labels of buttons inside a notice, in its colour and with its margins; the update notice brings its own template for text.
+- Avalonia 12 clips content controls by default, which cut the floating labels; plain content hosts and info hints do not clip.
+
+Checks run at the end:
+
+- Contrast: every text colour on the surfaces it sits on meets WCAG AA in light and dark; the lowest is success green on the light panel at 4.66:1, and field outlines reach at least 3.85:1.
+- Native AOT (release profile, linux-x64): no warning beyond the existing `Svg.Model` one; the binary is 45.6 MB (45.35 MB before) and starts and draws the map.
+- Browser (release, WebAssembly AOT and trimming): no warning beyond the same one; it loads in Chromium without console errors, draws the map, and its Settings switch theme and options when clicked.
+
+Not checked here:
+
+- The Android build: this machine has no Android SDK.
+- Self-drawn title bars, which headless rendering cannot show and the app does not use.
+- On a phone, the world bar takes three rows at the roomy sizes, and an open bottom sheet covers the lower part of the map controls.
