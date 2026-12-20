@@ -13,7 +13,7 @@
     <Style Selector="Popup">
         <Setter Property="InheritsTransform" Value="True"/>
     </Style>
-    <Style Selector="CheckBox, RadioButton, ToggleButton, DropDownButton, TabItem, ButtonSpinner /template/ RepeatButton">
+    <Style Selector="CheckBox, RadioButton, ToggleButton, DropDownButton, TabItem, ButtonSpinner /template/ RepeatButton, MenuItem, ComboBoxItem, ListBoxItem">
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="ComboBox.fill">
