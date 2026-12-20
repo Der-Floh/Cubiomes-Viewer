@@ -16,6 +16,8 @@
             <TextBlock Classes="section" Text="{Binding AppearanceLabel}"/>
             <TextBlock Classes="field-label" Text="{Binding ThemeLabel}"/>
             <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" HorizontalAlignment="Stretch"/>
+            <TextBlock Classes="field-label" Text="{Binding DensityLabel}"/>
+            <ComboBox ItemsSource="{Binding Densities}" SelectedItem="{Binding SelectedDensity}" HorizontalAlignment="Stretch"/>
             <TextBlock Classes="field-label" Text="{Binding UiZoomLabel}"/>
             <ComboBox ItemsSource="{Binding UiZooms}" SelectedItem="{Binding SelectedUiZoom}" HorizontalAlignment="Stretch"/>
 

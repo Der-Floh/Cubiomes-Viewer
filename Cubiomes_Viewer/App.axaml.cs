@@ -13,6 +13,7 @@ using Cubiomes_Viewer.Service.AppAddressServ;
 using Cubiomes_Viewer.Service.BrowserServ;
 using Cubiomes_Viewer.Service.ClipboardServ;
 using Cubiomes_Viewer.Service.CsvServ;
+using Cubiomes_Viewer.Service.DensityServ;
 using Cubiomes_Viewer.Service.LootDescriptionServ;
 using Cubiomes_Viewer.Service.MapLinkServ;
 using Cubiomes_Viewer.Service.MapStyleServ;
@@ -167,6 +168,7 @@ public sealed partial class App : Application
         services.AddSingleton<INotificationService, NotificationService>();
         services.AddSingleton<IProgressService, ProgressService>();
         services.AddSingleton<IThemeService, ThemeService>();
+        services.AddSingleton<IDensityService, DensityService>();
         services.AddSingleton<IUiZoomService, UiZoomService>();
         services.AddSingleton<ITileBitmapService, TileBitmapService>();
         services.AddSingleton<IMapStyleService, MapStyleService>();
