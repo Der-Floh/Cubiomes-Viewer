@@ -1,226 +1,258 @@
 # Material 3 redesign plan
 
-How Cubiomes Viewer moves from FluentTheme to Material Design 3 (M3), in look and in interaction, on desktop, in the browser and on Android. Hard requirement: every interactive element keeps the hand cursor.
+How Cubiomes Viewer moves from FluentTheme to Material Design 3 (M3), in look and in interaction, on desktop, in the browser and on Android. Hard requirement: every interactive element shows the hand cursor.
 
 This plan is based on:
 
 - a read of the whole UI layer;
 - four Material libraries installed against Avalonia 12.2.2 and rendered with the app's own controls;
-- two throwaway prototypes of the real app, one per M3 library, each rendered headless in light, dark, desktop and phone layouts, published with Native AOT and started from the AOT binary.
+- two throwaway prototypes of the real app, rendered headless in light, dark, desktop and phone layouts, published with Native AOT and started from the AOT binary.
 
-The preview canvas shows the target design as an interactive mock-up, next to these real renders.
+The preview canvas shows the target design as an interactive mock-up, next to those renders.
 
-## 1. Short answers
+## 1. Decisions
 
-**Material.Avalonia vs Material3.Avalonia.**
+| # | Topic | Decision |
+|---|---|---|
+| 1 | Library | **Material3.Avalonia** (greepar), 0.2.0-preview.1 |
+| 2 | Colours | The M3 default scheme (tonal spot) generated from the Cubiomes green `#2f8f5b` |
+| 3 | Density | Roomy (the M3 default sizes) by default; Compact as a setting |
+| 4 | Map controls | Floating on the map |
+| 5 | Settings | Switches for on/off settings; lists keep check boxes |
+| 6 | Font | The library's default |
+| 7 | Hand cursor | On every interactive element, menu items, list rows and chips included |
+| 8 | Status bar | Keeps the full-height progress fill |
 
-- **Material.Avalonia** implements Material Design 2, and on purpose. Its M3 request (#183) was closed as not planned, and its recent changes "better match m2 guidelines". It is mature and well maintained, but its look is the 2018 one: square raised buttons, underlined fields, full-width tabs. It cannot deliver M3 without restyling almost everything ourselves.
-- **Material3.Avalonia** (greepar) is a real M3 implementation, and the most complete one:
-  - it turns any seed colour into the full M3 scheme (HCT, 9 scheme variants, contrast levels);
-  - it ships 82 native control themes;
-  - it adds a navigation rail, navigation bar, icon buttons, chips, cards, sheets and a snackbar, all derived from the native controls.
+## 2. Why Material3.Avalonia, and what it needs from us
 
-  Its drawbacks:
-  - it is a one-person preview (0.2.0-preview.1) with 29 commits in July and August 2026 and none since;
-  - it was built for Avalonia 12.1.1, and one of its control themes fails to load under 12.2.2;
-  - its Density setting does nothing yet.
+What it gives:
 
-**Recommendation: neither of the two as named. Use CCSWE.Avalonia.Material** as the base theme, and keep Material3.Avalonia as the fallback. CCSWE is also a full M3 theme that restyles the native controls, and:
+- **The M3 colour system from a seed.** `SeedColor` gives the whole scheme (HCT), switchable at runtime, with 9 scheme variants and contrast levels.
+- **82 native control themes.**
+- **M3 controls derived from native ones:**
 
-- **it is maintained:** 43 releases since June 2026, the latest on 20 December, and its major version tracks Avalonia's;
-- **its Compact density works:** the world bar fits on one row at 1280 px;
-- **it has the colour roles the app needs:** success, warning and info, plus high-contrast variants.
+  | M3 control | Derives from |
+  |---|---|
+  | `NavigationRail` / `NavigationRailItem`, `NavigationBar` / `NavigationBarItem` | `ListBox` / `ListBoxItem` |
+  | `IconButton` | `Button` |
+  | `IconToggleButton`, `FilterChip`, `SegmentedButton` | `ToggleButton` |
 
-What it lacks we can add in the app:
+  So the app's bindings, the toggle selection of the rail, and the tests that find controls by type keep working.
+- **Container controls:** `Card`, `Surface`, `Divider`, `SideSheet`, `BottomSheet`, `Snackbar` and setting rows (`SwitchSettingItem`, `ExpandableSettingItem`).
+- **The complete M3 token set** as resources:
+  - type scale, shape scale and elevation 0–5;
+  - motion durations and state-layer opacities;
+  - colour roles as `Md3<Role>` and `Md3<Role>Brush`.
+- **It already works with the app.** The prototype renders the real app in light, dark, desktop and phone layouts. Its Native AOT build adds no warning beyond today's single `Svg.Model` one, and the binary runs.
 
-- **Seed colours:** we generate the M3 palette from the Cubiomes green once and give it as resources.
-- **A navigation rail and bar:** we style our existing rail list, or use the library's `NavigationRail` style once checked.
+What the prototype showed it needs from us:
 
-| | Material.Avalonia | Material3.Avalonia | CCSWE.Avalonia.Material | Md3.Avalonia |
-|---|---|---|---|---|
-| Design | M2, on purpose | M3 | M3 | M3 and Expressive |
-| Latest | 3.22.1 (5 Dec 2026) | 0.2.0-preview.1 (30 Aug 2026) | 12.5.5 (20 Dec 2026) | 0.5.6-preview.1 (5 Nov 2026) |
-| Maintenance | active, 5 authors | 1 author, quiet since August | about weekly, mostly 1 author | 1 author plus AI agents |
-| Native controls restyled | yes | yes | yes | no (own `Md*` controls) |
-| Colour | primary and secondary only | seed → full scheme | fixed palette, all roles replaceable | seed → full scheme |
-| Density | MD2 sizes | setting is a no-op | Normal and Compact, works | – |
-| Browser | demo (alpha) | gallery | demo | not a target |
-| Our Native AOT build | – | no new warnings, runs | no new warnings, runs | – |
-| Verdict | not M3 | most M3, riskiest | **recommended** | rule out |
+- **Density.** Its `Density` setting and its size resources are not used yet. Our styles set the compact sizes (shown to work in the prototype).
+- **Hand cursor.** Its themes set the hand cursor on buttons, toggles, check boxes, radio buttons, switches, drop-down buttons, tabs and spinner buttons, but not on drop-downs (`ComboBox`), their items, list items or menu items. App styles take precedence, so our cursor block covers the rest, measured on the controls themselves.
+- **Avalonia 12.2.** It was built for Avalonia 12.1.1. One of its control themes, the close button of a self-drawn title bar (`Md3DrawnCaptionCloseButton`), fails to load under 12.2.2. The app does not use self-drawn decorations today; Phase 0 checks the platforms where Avalonia might, and the app overrides that theme if needed.
+- **Maintenance.** It is a one-person preview with no commits since August 2026.
+  - Pin the version.
+  - Keep views on native controls with classes wherever the library adds nothing.
+  - Keep colours in our styles through the `Md3*` role keys.
+  - If it stalls, fork it (Apache-2.0) or move to CCSWE.Avalonia.Material, the tested fallback.
+- **ColorPicker.** It has no theme for it. Phase 0 checks whether the ColorPicker renders; if not, the biome colour editor gets an M3 swatch button with a `ColorView` flyout.
 
-**Hand cursor.** I measured it with Avalonia's headless platform, on the controls themselves. With the app's own cursor styles kept, every interactive control gets the hand cursor under both M3 libraries. That includes the ones the libraries leave out: drop-downs, list rows and menu items, and with CCSWE also check boxes, radio buttons, switches, tabs and drop-down buttons. App styles take precedence over the library's control themes, so the guarantee lives in our styles and a test pins it (Phase 0).
+Libraries not chosen:
 
-## 2. What the app has today
-
-- **Theme:** `FluentTheme` with a custom palette (`App.axaml`, `Accents/Themes.axaml`), plus about 630 lines of app styles in `Accents/Styles.axaml`.
-- **Colours:** app keys (`RegionColor`, `RegionColorDamp`, `BorderColor`, `FontColor`, `FontColorDamp`, `AccentColor`, `ProgressColor`, `MapBackgroundColor`, `SuccessColor`, `WarningColor`, `ErrorColor`) in light and dark, plus the map's own marker colours, which are content and stay.
-- **Icons:** Material Symbols already (`Assets/Icons`), shown by `SvgIcon` with an outlined and a filled form. No change is needed.
-- **Hand cursor:** set in `Styles.axaml` for Button, ComboBox, CheckBox, RadioButton, ToggleButton, DropDownButton, TabItem, the spinner buttons, rail and result list items, and a few classed buttons. The rows of open menus and drop-down lists (MenuItem, ComboBoxItem) have none today.
-- **Layout:**
-  - `DesktopShellView`: world bar, rail, side panel, map, status bar.
-  - `MobileShellView`: world bar, map, bottom sheet and bottom navigation, used below 720 px.
-  - Five panels: Layers, Search, Analysis, Export, Settings.
-  - Map overlays: selection callout, legend, task card, context menu.
-  - Window notifications.
-- **Controls in the views:** Button 53, ComboBox 43, NumericUpDown 32, CheckBox 23, Separator 19, InfoHint 17, MenuItem 13, TextBox 11, ToggleButton 6, Expander 3, DropDownButton 3, ListBox 4, TabControl 1, ProgressBar 1, ColorPicker 1.
-- **Fluent-specific parts to rework:**
-  - selectors into Fluent templates (`/template/ ContentPresenter#PART_ContentPresenter` for the info, condition-header and expander toggles; `/template/ Border#PART_BorderElement` for the pending seed box and the callout title);
-  - the `accent` button class;
-  - the ColorPicker's Fluent theme include.
-- **Tests tied to the look:**
-  - `StatusBarViewTests` reads the `ProgressColor` and `RegionColor` resources and checks the progress fill and text positions in pixels (1 px top border, 12 px inset, 16 px gap).
-  - `AnalysisPanelViewTests` finds the `accent` buttons.
-  - `SearchPanelViewTests` and `MapHostViewTests` find controls by class (`condition-header`, `card-close`, `results`, `callout-title`, `legend-title`, `expander`, `chest-list`).
+| Library | Why not |
+|---|---|
+| Material.Avalonia | Material Design 2 on purpose: its M3 request was closed as not planned |
+| CCSWE.Avalonia.Material | Also full M3 and actively maintained; it is the fallback |
+| Md3.Avalonia | Leaves native controls unthemed and has no browser target |
 
 ## 3. Target design
 
-The interactive mock-up on the preview canvas shows each of these choices; its Tweaks switch the open ones.
-
 **Colour.**
-- An M3 scheme from the seed `#2f8f5b` (today's accent), tonal spot. Light and dark follow the existing Theme setting; high contrast is optional.
-- Key roles, light / dark:
-  - primary `#2c6a46` / `#94d5a8`
-  - primary container `#aff1c3` / `#0e5130`
-  - secondary container `#d1e8d5` / `#374b3d`
-  - surface `#f6fbf3` / `#0f1511`
-  - surface container low `#f0f5ee` / `#181d19`
-  - surface container `#eaefe8` / `#1c211d`
-  - on surface variant `#414942` / `#c0c9c0`
-  - outline variant `#c0c9c0` / `#414942`
-- Map marker, slime, measure and selection colours stay as they are.
+- `<m3:MaterialTheme SeedColor="#2f8f5b"/>`, tonal spot (the library's default variant). Light and dark follow the existing Theme setting.
+- Roles the app uses, light / dark:
 
-**Type.** The M3 type scale on the existing classes:
+  | Role | Light | Dark |
+  |---|---|---|
+  | primary | `#2c6a46` | `#94d5a8` |
+  | primary container | `#aff1c3` | `#0e5130` |
+  | secondary container | `#d1e8d5` | `#374b3d` |
+  | surface | `#f6fbf3` | `#0f1511` |
+  | surface container low | `#f0f5ee` | `#181d19` |
+  | surface container | `#eaefe8` | `#1c211d` |
+  | surface container high | `#e5eae2` | `#262b27` |
+  | on surface variant | `#414942` | `#c0c9c0` |
+  | outline variant | `#c0c9c0` | `#414942` |
+  | error | `#ba1a1a` | `#ffb4ab` |
 
-| Existing class | M3 style | Notes |
-|---|---|---|
-| `TextBlock.title` | Title Large (22) | |
-| `TextBlock.section` | Title Small (14, medium) | in primary |
-| `TextBlock.field-label` | Label Medium (12) | in on-surface-variant |
-| `TextBlock.damp` | Body Small (12–13) | |
-| `TextBlock.status` | Label Small | |
+- The map's marker, slime, measure and selection colours stay as they are: they are map content.
 
-The font stays Inter unless you prefer the theme's.
+**Type.**
+- The library's font: `Md3FontFamilyPlain`, "Roboto, Segoe UI, Helvetica Neue, Noto Sans, …, sans-serif". The library does not ship Roboto, so each platform shows its first match:
+  - Android: Roboto
+  - Windows: Segoe UI, unless Roboto is installed
+  - macOS: Helvetica Neue
+  - Linux: Noto Sans or the system sans
+- The browser has no system fonts, so it falls back to Inter, which the app keeps registering.
+- Bundling Roboto would make it the same everywhere, at a few hundred KB of font files. That is an open option, not part of this plan.
+- The M3 type scale on the existing classes:
 
-**Shape.**
+  | Existing class | M3 style | Notes |
+  |---|---|---|
+  | `title` | Title Large (22) | |
+  | `section` | Title Small (14, medium) | in primary |
+  | `field-label` | Label Medium (12) | in on-surface-variant |
+  | `damp` | Body Small (12) | |
+  | `status` | Label Small (11) | |
 
-| Element | Radius |
+**Shape and elevation.**
+
+| Element | Corner radius |
 |---|---|
 | Buttons and chips (pill) | full |
 | Text fields and menus | 4 |
 | Cards, callout and legend | 12 |
 | Side sheet | 16 (top) |
 | Bottom sheet | 28 (top) |
-| Rail and bar indicator | 16 |
+| Rail and bar indicators | 16 |
 
-**Elevation.** Surfaces carry the M3 tonal levels: chrome on surface container, the side panel on surface container low, popups on surface container or high with level 2 shadows. Borders become outline-variant dividers.
+- Chrome sits on surface container and the side panel on surface container low.
+- Popups sit on surface container or high, with elevation 2.
+- Borders become outline-variant dividers.
 
 **Density.**
-- Compact on desktop: 40 px fields, 32–36 px buttons, 36 px list and menu rows.
-- Optionally comfortable (M3 default) in the phone layout.
 
-**Shell.**
+| Setting | Fields | Buttons | List and menu rows |
+|---|---|---|---|
+| Roomy (default, the library's sizes) | 56 px | 40 px | 48 px |
+| Compact | 40 px | 32–36 px | 36 px |
 
-| Area | M3 treatment |
-|---|---|
-| World bar | outlined fields with floating labels (Seed, Version, Dimension, Height); standard icon buttons; "Recent" as a text button with a menu; "Large biomes" as a filter chip. Option: zoom, home, go-to and pin as a floating toolbar on the map. |
-| Rail | M3 navigation rail: 80 px wide, 56 × 32 active pill, filled icon when active, labels from the existing `LayersLabel`… properties. Clicking the open item still closes it. |
-| Side panel | standard side sheet on surface container low; footer actions on a divider |
-| Phone | M3 navigation bar with labels; bottom sheet with 28 px corners |
-| Status bar | stays; optionally the full-height progress fill becomes a 4 px M3 linear indicator (this changes `StatusBarViewTests`) |
+- Compact is a new setting under Settings › Appearance, next to Theme and Interface size.
+- It is separate from Interface size, which scales everything.
+
+**World bar.**
+- Outlined fields with floating labels: Seed, Version, Dimension, Height.
+- A standard icon button for the random seed.
+- "Recent" as a text button with a menu.
+- "Large biomes" as a filter chip.
+
+With the map controls gone from it, the bar fits on one row at 1280 px even at the roomy sizes.
+
+**Map controls.**
+- A floating vertical toolbar at the top right of the map: Back, Forward, Go to coordinates (with its flyout), World origin, Place a pin (a toggle), Zoom out, Zoom in.
+- It is a pill on surface container high with elevation 3, holding standard icon buttons.
+- It belongs to the map view, so the map's own window gets it too.
+- In the phone layout it sits at the top right, clear of the bottom sheet.
+
+**Navigation.**
+- Desktop: an M3 navigation rail, 80 px wide, with a 56 × 32 active pill, the filled icon when active, and a label under each item. Clicking the open item still closes the panel.
+- Phone: an M3 navigation bar with labels.
+- The side panel becomes a standard side sheet, and the phone panel a bottom sheet.
+
+**Status bar.**
+- It stays as it is: the full-height progress fill behind the texts, now in secondary container.
 
 **Components.**
-- **Buttons** get one emphasis each:
+- **Buttons.** M3A draws an unclassed `Button` as filled, so every non-primary button gets a class:
 
   | Emphasis | Used for |
   |---|---|
-  | Filled | today's `accent`: Start search, Run, Export, Save |
-  | Outlined | secondary actions: Clear, Stop, New, Import… |
-  | Text | small inline actions: All, None, Copy, Use visible area |
-  | Standard icon button | icon-only actions: close, remove, info, toolbar icons |
-  | Destructive | delete actions |
+  | Filled | today's `accent` buttons: Start search, Run, Export, Save |
+  | `outlined` | secondary actions: Clear, Stop, New, Import… |
+  | `text` | small inline actions: All, None, Copy, Use visible area |
+  | `danger` | delete actions |
+  | `IconButton` | icon-only actions |
 
-- **Structure feature filters** become filter chips.
-- **Condition cards** become outlined cards (12 px) with the existing chevron.
-- **Settings:** the Theme choice becomes a segmented button. On/off settings become switches, or stay check boxes if you prefer; lists keep check boxes.
-- **Popups:**
+- **Layers.** Structure feature filters become `FilterChip`s, and list rows keep check boxes.
+- **Search.** Condition cards become outlined cards (12 px) with the existing chevron.
+- **Settings.**
+  - The theme choice becomes a segmented button (System, Light, Dark), and so does Density (Roomy, Compact).
+  - On/off settings become switches in setting rows: label left, switch right, info button kept.
+  - Expanders (Zoom limits, Structure salts, Diagnostics) become expandable setting rows.
+- **Popups and messages.**
   - The selection callout becomes an elevated card.
   - The context menu, flyouts and drop-down lists become M3 menus.
-  - Notifications become snackbars (inverse surface); the update notice becomes a snackbar or banner with its three actions.
-- **State layers:** hover 8 %, pressed 10–12 %, a focus ring in primary.
+  - Notifications use the library's NotificationCard theme, or a snackbar if that reads better (Phase 4 decides).
+- **State layers** (from the library): hover 8 %, pressed 10 %, focus 10 %, and a focus ring.
 
-**Hand cursor.** It stays on every interactive element and is extended to menu items, drop-down items, all list rows, chips, rail and bar items. Text fields keep the text cursor.
+**Hand cursor.**
+- Every interactive element: buttons and their derived controls (icon buttons, chips, segmented buttons), toggles, check boxes, radio buttons, switches, drop-downs and their items, drop-down buttons, tabs, spinner buttons, expander headers, list items (rail, bar, results), menu items, setting rows, and the info toggles.
+- Selectors use `:is(…)` so they also match controls derived from those types. Text fields keep the text cursor.
 
 ## 4. Architecture
 
-1. **One theme switch in `App.axaml`.**
-   - `FluentTheme` and the ColorPicker's Fluent include give way to the library's theme (`<theme:MaterialTheme DensityStyle="Compact"/>`). They are never loaded together: Material3.Avalonia's docs forbid it, and CCSWE needs no base theme.
-   - `Avalonia.Themes.Fluent` leaves `Directory.Packages.props` at the end.
-2. **An app-owned token layer.**
-   - `Accents/Palette.axaml` holds the generated M3 roles for light and dark, as `Color` and brush resources under the library's role names.
-   - The app's own keys stay as aliases with the same values (`RegionColor` → surface container, `FontColorDamp` → on surface variant, `ProgressColor` → secondary container…).
-   - This keeps tests and code that read those keys working, and it makes a library swap a one-file change.
-   - A small script, or a checked-in table, produces the palette from seed and scheme. Changing the seed later is regenerating one file.
-3. **Native controls plus classes.**
-   - Views keep native `Button`, `ToggleButton`, `ListBox` and so on, and keep their current class names. Tests find controls by type and class, so they keep working.
-   - Emphasis is added as the library's classes (`Filled`, `Outlined`, `Text`, `Icon`, `Destructive` in CCSWE), next to the app's classes.
-   - Library-specific control types are used only where no native control fits (none needed so far with CCSWE).
-4. **`Styles.axaml` rewritten in place.**
-   - Layout rules stay.
-   - Colour setters move to role brushes.
-   - Fluent template-part selectors are replaced with properties the M3 templates honour, or with small app templates (InfoHint, panel resizer).
-   - The cursor block grows to the full list above.
-5. **Platform heads.**
-   - Browser: `wwwroot/index.html` and `app.css` (splash colours) move to the M3 surface and primary colours.
-   - Android: `Resources/values*/colors.xml` (splash `#F3F3F3` and `#202020`) moves to `#f6fbf3` and `#0f1511`.
-   - Desktop: unchanged.
+1. **Theme.**
+   - `App.axaml` swaps `FluentTheme` and the ColorPicker's Fluent include for `<m3:MaterialTheme SeedColor="#2f8f5b"/>`. The two are never loaded together, as the library's docs require.
+   - `Avalonia.Themes.Fluent` leaves `Directory.Packages.props` when nothing uses it.
+2. **Colours.**
+   - `Styles.axaml` and the views use the library's role brushes (`{DynamicResource Md3SurfaceContainerLowBrush}` and so on) instead of the app's palette keys.
+   - `Themes.axaml` keeps only what is the app's own: marker, slime, measure and selection colours, the map background (surface dim), and success and warning (M3 has no such roles; they stay, tuned against the new surfaces).
+   - The two tests that read palette keys (`StatusBarViewTests`: `ProgressColor`, `RegionColor`) read the role keys instead.
+   - The seed lives in one place. A later "accent colour" setting could set `SeedColor` at runtime; it is not part of this plan.
+3. **Density.**
+   - A new setting `UiDensity { Roomy, Compact }` in the engine's settings, next to `AppTheme`, stored with the other settings.
+   - A small `DensityService`, like `ThemeService`, adds or removes `Accents/Compact.axaml` in `Application.Styles` at start and when the setting changes.
+   - `Compact.axaml` sets heights, minimum heights and paddings on fields, buttons, rows and menu items; that is how the prototype made it compact.
+4. **Controls.**
+   - Views keep native controls and their current class names, so the tests that find controls by class keep working.
+   - Library controls are used where they bring M3 behaviour: `NavigationRail` and `NavigationBar`, `IconButton` and `IconToggleButton`, `FilterChip`, `SegmentedButton`, setting rows.
+   - Each derives from the native type the tests look for.
+5. **Map controls.**
+   - A new `MapControlsView` overlay inside `MapHostView`.
+   - A `MapControlsViewModel` takes over the labels and the go-to fields and command from `WorldBarViewModel`; the map commands stay on `MapViewModel`.
+   - `WorldBarView` loses the seven icon buttons.
+6. **Styles.**
+   - `Styles.axaml` is reworked in place. Layout rules stay; colour setters move to role brushes; the type scale and shapes come in.
+   - The Fluent template-part selectors (`/template/ ContentPresenter#PART_ContentPresenter`, `/template/ Border#PART_BorderElement`) give way to properties the M3 templates honour, or to small app templates (InfoHint, panel resizer).
+   - The cursor block grows to the list above.
+7. **Platform heads.**
+   - Browser: `wwwroot/index.html` and `app.css` splash colours move to M3 surface and primary.
+   - Android: `Resources/values*/colors.xml` (splash `#F3F3F3`, `#202020`) moves to `#f6fbf3` and `#0f1511`.
 
 ## 5. Phases
 
 Each phase is one pull request and keeps `dotnet test` green.
 
-**Phase 0: guardrails and platform spike** (before any visual change)
-- Add `HandCursorTests`. It builds every view headless, finds every interactive control and asserts `Cursor == Hand`. It runs against today's Fluent UI first, so it pins the requirement.
-- Add a theme smoke test: the app's styles load in light and dark, and every resource key the app uses resolves.
-- Add the chosen library on a branch. Then check:
-  - the browser build (WebAssembly AOT and trimming, as CI publishes it) and the Android build start and draw the map;
-  - the ColorPicker renders without Fluent; if not, plan an M3 swatch button with a `ColorView` flyout;
-  - the notification cards;
-  - floating labels on TextBox;
-  - the library's `NavigationRail` style.
+**Phase 0: guardrails and platform checks** (before any visual change)
+- **`HandCursorTests`.** It builds every view headless, finds every interactive control and asserts `Cursor == Hand`. It runs against today's Fluent UI first, so the requirement is pinned before anything moves.
+- **Theme smoke test.** The theme and app styles load in light and dark, every resource key the app uses resolves, and every control theme the app's controls use loads.
+- **Material3.Avalonia on a branch,** then check:
+  - The browser build (WebAssembly AOT and trimming, as CI publishes it) and the Android build start and draw the map; compare the download size.
+  - Self-drawn window decorations (Linux with client-side decorations, Wayland, extended client area): add a valid `Md3DrawnCaptionCloseButton` override if Avalonia uses them; report the issue upstream.
+  - The ColorPicker and the notification cards under the new theme.
+  - Floating labels on TextBox, ComboBox and NumericUpDown.
 
 **Phase 1: foundation**
-- Swap the theme.
-- Add `Palette.axaml` with the aliases.
-- Apply the type scale, shapes and compact density.
-- Map every colour setter in `Styles.axaml` to roles.
+- Swap the theme and set the seed.
+- Move colour setters to role brushes and trim `Themes.axaml`.
+- Apply the type scale and shapes.
+- Give every button an emphasis class.
 - Replace the Fluent template-part selectors.
-- Give every button its emphasis class.
-- Result: the app is fully M3-coloured and looks consistent, with the layout unchanged.
+- Extend the cursor block.
+- Result: the app is fully M3 at the roomy size, with the layout unchanged.
 
-**Phase 2: shell**
-- World bar: fields, icon buttons, Recent menu, Large biomes chip, and the map-controls choice.
+**Phase 2: density setting**
+- `UiDensity` setting, `DensityService`, `Compact.axaml`.
+- The Density segmented button in Settings.
+- Tests for applying and storing the setting.
+
+**Phase 3: shell and map controls**
+- World bar: fields, Recent menu, Large biomes chip.
+- `MapControlsView` floating on the map, in both the main window and the map window.
 - Navigation rail and navigation bar.
 - Side sheet and bottom sheet.
-- Status bar progress.
+- Status bar fill colour.
 
-**Phase 3: panels**
-- Layers: filter chips for structure features, list rows.
-- Search: condition cards, the add-condition menu, the footer actions, the results list.
+**Phase 4: panels and overlays**
+- Layers: filter chips.
+- Search: condition cards, add-condition menu, footer actions, results.
 - Analysis: M3 tabs.
 - Export.
-- Settings: segmented theme, switches, expanding rows.
-
-**Phase 4: map overlays and messages**
-- Selection callout card.
-- Context menu and nearest-search sub-menus.
-- Legend.
-- Task card.
-- Hover chip.
-- Snackbar notifications and the update notice.
+- Settings: segmented theme, switches in setting rows, expandable rows.
+- Selection callout, context menu, legend, task card, hover chip.
+- Notifications and the update notice.
 
 **Phase 5: polish and platforms**
-- State layers and motion durations.
-- Contrast check of every text and role pair.
+- Contrast check of every text and role pair; motion durations.
 - Browser and Android splash colours.
 - README screenshot.
 - Remove the Fluent package.
@@ -230,39 +262,47 @@ Each phase is one pull request and keeps `dotnet test` green.
 
 | File | Change |
 |---|---|
-| `Directory.Packages.props`, `Cubiomes_Viewer/Cubiomes_Viewer.csproj` | add the theme package; finally remove `Avalonia.Themes.Fluent` |
-| `Cubiomes_Viewer/App.axaml` | theme element, palette include, no ColorPicker Fluent include |
-| `Cubiomes_Viewer/Accents/Themes.axaml` | becomes aliases over the generated `Palette.axaml`; marker colours unchanged |
-| `Cubiomes_Viewer/Accents/Styles.axaml` | role brushes, type scale, shapes, density, cursor block, no Fluent template parts |
-| `Cubiomes_Viewer/Views/DesktopShellView.axaml`, `MobileShellView.axaml` | rail and bar items with labels, sheet shapes |
-| `Cubiomes_Viewer/Views/WorldBarView.axaml` | field labels, icon buttons, chip, optional floating map controls |
-| `Cubiomes_Viewer/Views/*PanelView.axaml`, `ExportView.axaml`, `SettingsView.axaml` | emphasis classes, chips, switches, segmented theme, cards |
+| `Directory.Packages.props`, `Cubiomes_Viewer/Cubiomes_Viewer.csproj` | add `Material3.Avalonia` (pinned); remove `Avalonia.Themes.Fluent` at the end |
+| `Cubiomes_Viewer/App.axaml` | theme element with the seed, no ColorPicker Fluent include |
+| `Cubiomes_Viewer/Accents/Themes.axaml` | only the app's own colours remain |
+| `Cubiomes_Viewer/Accents/Styles.axaml` | role brushes, type scale, shapes, cursor block, no Fluent template parts |
+| `Cubiomes_Viewer/Accents/Compact.axaml` (new) | compact sizes |
+| `Cubiomes_Viewer.Engine/Data/Settings/UiDensity.cs` (new) and the settings model | the density setting |
+| `Cubiomes_Viewer/Service/DensityServ/` (new) | applies the density |
+| `Cubiomes_Viewer/ViewModels/SettingsViewModel.cs`, `Views/SettingsView.axaml` | segmented theme and density, switches, setting rows |
+| `Cubiomes_Viewer/ViewModels/MapControlsViewModel.cs` (new), `Views/MapControlsView.axaml` (new) | floating map controls |
+| `Cubiomes_Viewer/ViewModels/WorldBarViewModel.cs`, `Views/WorldBarView.axaml` | map controls move out; fields, chip, Recent menu |
+| `Cubiomes_Viewer/Views/MapHostView.axaml` | hosts the map controls |
+| `Cubiomes_Viewer/Views/DesktopShellView.axaml`, `MobileShellView.axaml` | navigation rail and bar with labels, sheets |
+| `Cubiomes_Viewer/Views/LayersPanelView.axaml`, `SearchPanelView.axaml`, `AnalysisPanelView.axaml`, `ExportView.axaml` | emphasis classes, chips, cards, tabs |
 | `Cubiomes_Viewer/Views/SelectionCalloutView.axaml`, `LegendView.axaml`, `NearestSearchView.axaml`, `StatusBarView.axaml`, `UpdateNoticeView.axaml` | M3 surfaces and actions |
-| `Cubiomes_Viewer/Controls/InfoHint.cs` (template in `Styles.axaml`) | standard icon toggle |
-| `Cubiomes_Viewer/Service/NotificationServ/NotificationService.cs` | snackbar classes if the cards become snackbars |
 | `Cubiomes_Viewer.Browser/wwwroot/index.html`, `app.css`; `Cubiomes_Viewer.Android/Resources/values*/colors.xml` | splash colours |
-| `Cubiomes_Viewer.Tests` | new hand-cursor and theme tests; `StatusBarViewTests` only if the progress style changes |
+| `Cubiomes_Viewer.Tests` | new `HandCursorTests` and theme smoke test; palette keys in `StatusBarViewTests`; map controls in the world bar and map host tests |
+| `THIRD-PARTY-NOTICES.md` | Material3.Avalonia (Apache-2.0, with its m3fx and Material Symbols notices) |
 
-Unchanged: view models, services, the engine, the map renderer and its layers, marker glyphs, icons.
+Unchanged: the engine's work, the map renderer and its layers, marker glyphs, icons, view-model logic outside the files above.
 
 ## 7. Risks
 
 | Risk | Answer |
 |---|---|
-| The library stalls or breaks on a later Avalonia | Pin the version. The palette and aliases are ours, and views use native controls, so a swap touches `App.axaml`, the class names and `Styles.axaml`. Material3.Avalonia is the tested fallback. |
-| Browser or Android build differs from desktop | Phase 0 builds both before any visual work. |
-| ColorPicker has no M3 theme | Check in Phase 0; replace it with a swatch button and `ColorView` if needed. |
-| M3 sizes crowd the dense panels | Compact density plus the type scale. The Settings render shows the one clipped value ("2 (double)") to fix. |
-| Tests tied to pixels and resource keys | Aliases keep the keys; the status-bar layout stays unless you choose the linear indicator. |
-| Hand cursor lost somewhere | `HandCursorTests` covers every view. |
+| The library stays quiet and a later Avalonia breaks it | Pin the version; keep colours on role keys and views on native controls; fork (Apache-2.0) or move to CCSWE.Avalonia.Material if needed |
+| Self-drawn title bars load the broken caption-button theme | Phase 0 checks; override the theme in the app |
+| Browser or Android build differs from desktop | Phase 0 builds and runs both before visual work |
+| ColorPicker has no M3 theme | Phase 0 checks; swatch button and `ColorView` if needed |
+| Roomy sizes make the panels long | Compact setting; the type scale avoids the clipped values seen in the prototype |
+| The font differs between platforms | Expected with the library's stack; bundle Roboto if that bothers |
+| Hand cursor lost somewhere | `HandCursorTests` covers every view |
 
-## 8. Decisions needed
+## 8. Prototype notes
 
-1. **Library:** CCSWE.Avalonia.Material (recommended) or Material3.Avalonia?
-2. **Colour:** seed `#2f8f5b`, tonal spot or fidelity? Offer high contrast?
-3. **Density:** compact on desktop, comfortable on phones?
-4. **Map controls:** in the world bar as today, or floating on the map?
-5. **Settings:** switches for on/off settings, or keep check boxes?
-6. **Font:** keep Inter, or use the theme's?
-7. **Hand cursor:** also on menu items, list rows and chips, which have none today?
-8. **Status bar:** keep the full-height progress fill, or use an M3 linear indicator?
+The prototypes changed a throwaway copy, not this branch. Each needed, in order:
+
+1. The package and theme in `App.axaml`.
+2. Role brushes in `Styles.axaml`.
+3. `NavigationRail` and `NavigationBar` in the shells.
+4. `IconButton` and `IconToggleButton` in the world bar.
+5. An emphasis class on every button.
+6. A few dense-size styles.
+
+The app built with no other change, and the headless and AOT checks passed.
