@@ -27,6 +27,7 @@
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="Avalonia.Controls.ColorPicker" />
+    <PackageReference Include="Material3.Avalonia" />
     <!-- Referenced directly so that the SVG control does not resolve its minimum, an older Avalonia.Skia. -->
     <PackageReference Include="Avalonia.Skia" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport">

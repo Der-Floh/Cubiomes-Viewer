@@ -111,8 +111,8 @@
             <StackPanel Classes="form" DataContext="{Binding SelectedTab}" x:DataType="vm:AnalysisTabViewModel">
                 <WrapPanel Classes="card-actions">
                     <Button Classes="accent" Content="{Binding RunLabel}" Command="{Binding RunCommand}" IsVisible="{Binding !IsRunning}"/>
-                    <Button Content="{Binding StopLabel}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}"/>
-                    <Button Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" IsVisible="{Binding HasRows}"/>
+                    <Button Classes="outlined" Content="{Binding StopLabel}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}"/>
+                    <Button Classes="outlined" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" IsVisible="{Binding HasRows}"/>
                 </WrapPanel>
                 <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
             </StackPanel>

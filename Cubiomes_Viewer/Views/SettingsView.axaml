@@ -76,7 +76,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <Button Content="{Binding GameSaltsLabel}" Command="{Binding UseGameSaltsCommand}" IsEnabled="{Binding HasReplacedSalts}"/>
+                        <Button Classes="outlined" Content="{Binding GameSaltsLabel}" Command="{Binding UseGameSaltsCommand}" IsEnabled="{Binding HasReplacedSalts}"/>
                     </StackPanel>
                 </Expander>
             </StackPanel>
@@ -103,7 +103,7 @@
                     </controls:InfoHint>
                     <WrapPanel Classes="card-actions">
                         <Button Classes="accent" Content="{Binding OpenReleaseLabel}" Command="{Binding OpenReleaseCommand}" IsVisible="{Binding HasNewerRelease}"/>
-                        <Button Content="{Binding CheckLabel}" Command="{Binding CheckCommand}"/>
+                        <Button Classes="outlined" Content="{Binding CheckLabel}" Command="{Binding CheckCommand}"/>
                     </WrapPanel>
                     <TextBlock Classes="damp" Text="{Binding StatusText}" TextWrapping="Wrap" IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 </StackPanel>

@@ -23,7 +23,7 @@
 
                     <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto">
                         <TextBlock Classes="field-label" Text="{Binding FromLabel}"/>
-                        <Button Grid.Column="1" Classes="compact" HorizontalAlignment="Right" Content="{Binding UseVisibleAreaLabel}" Command="{Binding UseVisibleAreaCommand}"/>
+                        <Button Grid.Column="1" Classes="compact text" HorizontalAlignment="Right" Content="{Binding UseVisibleAreaLabel}" Command="{Binding UseVisibleAreaCommand}"/>
                         <NumericUpDown Grid.Row="1" Classes="plain" Value="{Binding FromX}" Minimum="{Binding MinCoordinate}" Maximum="{Binding MaxCoordinate}"/>
                         <NumericUpDown Grid.Row="1" Grid.Column="1" Classes="plain" Value="{Binding FromZ}" Minimum="{Binding MinCoordinate}" Maximum="{Binding MaxCoordinate}"/>
                         <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="field-label" Text="{Binding ToLabel}"/>
@@ -63,7 +63,7 @@
                 <TextBlock Text="{Binding SummaryText}" TextWrapping="Wrap" IsVisible="{Binding !HasProblems}"/>
                 <WrapPanel Classes="card-actions">
                     <Button Classes="accent" Content="{Binding ExportLabel}" Command="{Binding ExportCommand}" IsVisible="{Binding !IsRunning}"/>
-                    <Button Content="{Binding StopLabel}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}"/>
+                    <Button Classes="outlined" Content="{Binding StopLabel}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}"/>
                 </WrapPanel>
                 <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
             </StackPanel>

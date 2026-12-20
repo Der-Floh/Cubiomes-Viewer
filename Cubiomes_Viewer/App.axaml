@@ -3,6 +3,7 @@
              xmlns:local="using:Cubiomes_Viewer"
              xmlns:data="using:Cubiomes_Viewer.Data"
              xmlns:views="using:Cubiomes_Viewer.Views"
+             xmlns:m3="using:Material3.Avalonia"
              x:Class="Cubiomes_Viewer.App"
              RequestedThemeVariant="Default">
 
@@ -27,13 +28,8 @@
     </Application.Resources>
 
     <Application.Styles>
-        <FluentTheme>
-            <FluentTheme.Palettes>
-                <ColorPaletteResources x:Key="Light" RegionColor="{StaticResource Palette.RegionColor.Light}" Accent="{StaticResource Palette.AccentColor.Light}"/>
-                <ColorPaletteResources x:Key="Dark" RegionColor="{StaticResource Palette.RegionColor.Dark}" Accent="{StaticResource Palette.AccentColor.Dark}"/>
-            </FluentTheme.Palettes>
-        </FluentTheme>
-        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml"/>
+        <m3:MaterialTheme SeedColor="#2f8f5b"/>
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Simple/Simple.xaml"/>
         <StyleInclude Source="/Accents/Styles.axaml"/>
     </Application.Styles>
 </Application>

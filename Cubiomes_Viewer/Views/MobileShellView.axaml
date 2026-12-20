@@ -16,7 +16,7 @@
             <Panel Name="MapSlot"/>
             <StackPanel Classes="map-away" IsVisible="{Binding IsMapUndocked}">
                 <TextBlock Classes="damp" Text="{Binding MapWindowHint}"/>
-                <Button Content="{Binding DockMapLabel}" Command="{Binding ToggleMapWindowCommand}"/>
+                <Button Classes="outlined" Content="{Binding DockMapLabel}" Command="{Binding ToggleMapWindowCommand}"/>
             </StackPanel>
 
             <Border Classes="hover-chip" IsVisible="{Binding Map.HoverText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">

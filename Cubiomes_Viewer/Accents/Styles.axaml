@@ -1,20 +1,33 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="using:Cubiomes_Viewer.Controls">
+        xmlns:controls="using:Cubiomes_Viewer.Controls"
+        xmlns:m3c="using:Material3.Avalonia.Controls">
 
-    <Style Selector="Button">
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="Padding" Value="10"/>
+    <Styles.Resources>
+        <ControlTheme x:Key="StatusProgress" TargetType="ProgressBar">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}">
+                        <Border Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector=":is(TextBlock)">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
     </Style>
 
-    <Style Selector="ComboBox">
+    <Style Selector=":is(Button):not(RepeatButton), ButtonSpinner /template/ RepeatButton, ComboBox, :is(ComboBoxItem), :is(ListBoxItem), :is(TabItem), :is(MenuItem)">
         <Setter Property="Cursor" Value="Hand"/>
     </Style>
+
     <Style Selector="Popup">
         <Setter Property="InheritsTransform" Value="True"/>
-    </Style>
-    <Style Selector="CheckBox, RadioButton, ToggleButton, DropDownButton, TabItem, ButtonSpinner /template/ RepeatButton, MenuItem, ComboBoxItem, ListBoxItem">
-        <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="ComboBox.fill">
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -23,35 +36,48 @@
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
     </Style>
+    <Style Selector="DropDownButton.outlined">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
+    <Style Selector="DropDownButton.text">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
+    </Style>
 
     <Style Selector="controls|SvgIcon">
         <Setter Property="Width" Value="20"/>
         <Setter Property="Height" Value="20"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
     </Style>
-    <Style Selector="Button:pressed controls|SvgIcon, Button:flyout-open controls|SvgIcon, ToggleButton:checked controls|SvgIcon, ToggleButton.filter.filtered controls|SvgIcon, ListBox.rail ListBoxItem:selected controls|SvgIcon">
+    <Style Selector="Button:pressed controls|SvgIcon, Button:flyout-open controls|SvgIcon, :is(ToggleButton):checked controls|SvgIcon, :is(ToggleButton).filter.filtered controls|SvgIcon, ListBox.rail ListBoxItem:selected controls|SvgIcon">
         <Setter Property="IsFilled" Value="True"/>
     </Style>
 
     <Style Selector="controls|MapView">
-        <Setter Property="Background" Value="{DynamicResource MapBackgroundColor}"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceDimBrush}"/>
     </Style>
 
     <Style Selector="TextBlock.title">
-        <Setter Property="FontSize" Value="20"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="22"/>
+        <Setter Property="LineHeight" Value="28"/>
     </Style>
     <Style Selector="TextBlock.section">
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
         <Setter Property="Margin" Value="0,8,0,0"/>
     </Style>
     <Style Selector="Separator.section">
         <Setter Property="Height" Value="1"/>
         <Setter Property="Margin" Value="0,8,0,0"/>
-        <Setter Property="Background" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="Background" Value="{DynamicResource Md3OutlineVariantBrush}"/>
     </Style>
     <Style Selector="TextBlock.damp">
-        <Setter Property="Foreground" Value="{DynamicResource FontColorDamp}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
     </Style>
 
     <Style Selector="controls|InfoHint">
@@ -60,31 +86,24 @@
                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                     <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                                       VerticalAlignment="Center"/>
-                    <ToggleButton Grid.Column="1" Classes="info" IsChecked="{TemplateBinding IsOpen, Mode=TwoWay}" ToolTip.Tip="{TemplateBinding ToggleTip}">
+                    <m3c:IconToggleButton Grid.Column="1" Classes="info" IsChecked="{TemplateBinding IsOpen, Mode=TwoWay}" ToolTip.Tip="{TemplateBinding ToggleTip}">
                         <controls:SvgIcon Source="{StaticResource InfoIcon}"/>
-                    </ToggleButton>
+                    </m3c:IconToggleButton>
                     <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="damp info-text" Text="{TemplateBinding Text}" TextWrapping="Wrap"
                                IsVisible="{TemplateBinding IsOpen}"/>
                 </Grid>
             </ControlTemplate>
         </Setter>
     </Style>
-    <Style Selector="ToggleButton.info">
-        <Setter Property="Padding" Value="4"/>
+    <Style Selector="m3c|IconToggleButton.info">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
         <Setter Property="Margin" Value="4,0,0,0"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Foreground" Value="{DynamicResource FontColorDamp}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="Cursor" Value="Hand"/>
     </Style>
-    <Style Selector="ToggleButton.info controls|SvgIcon">
-        <Setter Property="Width" Value="16"/>
-        <Setter Property="Height" Value="16"/>
-    </Style>
-    <Style Selector="ToggleButton.info:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.info:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.info:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
+    <Style Selector="m3c|IconToggleButton.info controls|SvgIcon">
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Height" Value="18"/>
     </Style>
     <Style Selector="TextBlock.info-text">
         <Setter Property="Margin" Value="0,4,0,0"/>
@@ -96,7 +115,7 @@
         <Setter Property="Foreground" Value="{DynamicResource SuccessColor}"/>
     </Style>
     <Style Selector="TextBlock.error">
-        <Setter Property="Foreground" Value="{DynamicResource ErrorColor}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3ErrorBrush}"/>
     </Style>
     <Style Selector="TextBlock.check">
         <Setter Property="Margin" Value="0,2"/>
@@ -104,7 +123,9 @@
     </Style>
     <Style Selector="TextBlock.field-label">
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="Foreground" Value="{DynamicResource FontColorDamp}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
     </Style>
     <Style Selector="TextBlock.status">
         <Setter Property="FontSize" Value="12"/>
@@ -126,8 +147,8 @@
     </Style>
 
     <Style Selector="Border.world-bar">
-        <Setter Property="Background" Value="{DynamicResource RegionColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
         <Setter Property="Padding" Value="8,4"/>
     </Style>
@@ -143,34 +164,32 @@
         <Setter Property="MinWidth" Value="180"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style Selector="TextBox.seed.pending /template/ Border#PART_BorderElement">
-        <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}"/>
+    <Style Selector="TextBox.seed.pending, TextBox.seed.pending:pointerover, TextBox.seed.pending:focus">
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3PrimaryBrush}"/>
+        <Setter Property="BorderThickness" Value="2"/>
     </Style>
-    <Style Selector="Button.seed-open">
-        <Setter Property="Padding" Value="4"/>
-        <Setter Property="Margin" Value="0,0,2,0"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
+    <Style Selector="m3c|IconButton.seed-open">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Margin" Value="0,0,4,0"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="Cursor" Value="Hand"/>
     </Style>
-    <Style Selector="Button.seed-open controls|SvgIcon">
-        <Setter Property="Width" Value="16"/>
-        <Setter Property="Height" Value="16"/>
+    <Style Selector="m3c|IconButton.seed-open controls|SvgIcon">
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Height" Value="18"/>
     </Style>
     <Style Selector="TextBlock.field-label.pending">
-        <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
     </Style>
     <Style Selector="NumericUpDown.compact">
         <Setter Property="MinWidth" Value="110"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style Selector="Button.icon, ToggleButton.icon">
-        <Setter Property="Padding" Value="6"/>
+    <Style Selector=":is(Button).icon">
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style Selector="Button.compact">
-        <Setter Property="Padding" Value="8,2"/>
         <Setter Property="Margin" Value="6,0,0,0"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
     </Style>
@@ -202,11 +221,21 @@
         <Setter Property="Margin" Value="0,0,8,0"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style Selector="Button.pin-entry">
-        <Setter Property="Padding" Value="4"/>
+    <Style Selector="Button.pin-entry, Button.preset">
         <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="Button.pin-entry">
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Height" Value="NaN"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="Button.preset">
+        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
     </Style>
     <Style Selector="ComboBox.pin-look">
         <Setter Property="MinWidth" Value="0"/>
@@ -219,24 +248,22 @@
         <Setter Property="Padding" Value="6"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
     </Style>
-    <Style Selector="ToggleButton.filter">
-        <Setter Property="Padding" Value="4"/>
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
+    <Style Selector="m3c|IconToggleButton.filter">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="Foreground" Value="{DynamicResource FontColorDamp}"/>
     </Style>
-    <Style Selector="ToggleButton.filter controls|SvgIcon">
+    <Style Selector="m3c|IconToggleButton.filter controls|SvgIcon">
         <Setter Property="Width" Value="18"/>
         <Setter Property="Height" Value="18"/>
     </Style>
-    <Style Selector="ToggleButton.filter.filtered:not(:checked) controls|SvgIcon">
-        <Setter Property="Foreground" Value="{DynamicResource AccentColor}"/>
+    <Style Selector="m3c|IconToggleButton.filter.filtered:not(:checked) controls|SvgIcon">
+        <Setter Property="Foreground" Value="{DynamicResource Md3PrimaryBrush}"/>
     </Style>
     <Style Selector="Border.feature-filter">
-        <Setter Property="Background" Value="{DynamicResource RegionColorDamp}"/>
-        <Setter Property="CornerRadius" Value="6"/>
-        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="12,8"/>
         <Setter Property="Margin" Value="28,2,0,6"/>
     </Style>
     <Style Selector="ItemsControl.feature-options">
@@ -255,14 +282,12 @@
     </Style>
 
     <Style Selector="ListBox.rail">
-        <Setter Property="Background" Value="{DynamicResource RegionColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
-        <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="0"/>
     </Style>
     <Style Selector="ListBox.rail ListBoxItem">
         <Setter Property="Padding" Value="14,12"/>
-        <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
     </Style>
     <Style Selector="ListBox.rail controls|SvgIcon">
@@ -270,21 +295,13 @@
         <Setter Property="Height" Value="24"/>
     </Style>
     <Style Selector="Border.rail-column">
-        <Setter Property="Background" Value="{DynamicResource RegionColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
-        <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
     </Style>
-    <Style Selector="Border.rail-column ListBox.rail">
-        <Setter Property="BorderThickness" Value="0"/>
+    <Style Selector="m3c|IconButton.rail-button">
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,0,0,12"/>
     </Style>
-    <Style Selector="Button.rail-button">
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Padding" Value="14,12"/>
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="HorizontalContentAlignment" Value="Center"/>
-    </Style>
-    <Style Selector="Button.rail-button controls|SvgIcon">
+    <Style Selector="m3c|IconButton.rail-button controls|SvgIcon">
         <Setter Property="Width" Value="24"/>
         <Setter Property="Height" Value="24"/>
     </Style>
@@ -294,13 +311,14 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style Selector="ListBox.bottom-nav">
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="0,1,0,0"/>
     </Style>
 
     <Style Selector="Border.side-panel">
-        <Setter Property="Background" Value="{DynamicResource RegionColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
-        <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
+        <Setter Property="CornerRadius" Value="16,16,0,0"/>
+        <Setter Property="ClipToBounds" Value="True"/>
     </Style>
     <Style Selector="Thumb.panel-resizer">
         <Setter Property="Width" Value="6"/>
@@ -313,24 +331,24 @@
         </Setter>
     </Style>
     <Style Selector="Thumb.panel-resizer:pointerover /template/ Border#PART_Line, Thumb.panel-resizer:pressed /template/ Border#PART_Line">
-        <Setter Property="Background" Value="{DynamicResource AccentColor}"/>
+        <Setter Property="Background" Value="{DynamicResource Md3PrimaryBrush}"/>
         <Setter Property="Opacity" Value="0.6"/>
     </Style>
     <Style Selector="Border.sheet">
-        <Setter Property="Background" Value="{DynamicResource RegionColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
-        <Setter Property="BorderThickness" Value="0,1,0,0"/>
-        <Setter Property="CornerRadius" Value="12,12,0,0"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
+        <Setter Property="CornerRadius" Value="28,28,0,0"/>
+        <Setter Property="BoxShadow" Value="0 1 2 0 #4d000000, 0 2 6 2 #26000000"/>
         <Setter Property="MaxHeight" Value="380"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
+        <Setter Property="ClipToBounds" Value="True"/>
     </Style>
     <Style Selector="StackPanel.panel">
         <Setter Property="Margin" Value="16"/>
         <Setter Property="Spacing" Value="8"/>
     </Style>
     <Style Selector="Border.panel-footer">
-        <Setter Property="Background" Value="{DynamicResource RegionColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="0,1,0,0"/>
         <Setter Property="Padding" Value="16,10,16,12"/>
     </Style>
@@ -368,38 +386,32 @@
         <Setter Property="FormatString" Value="0"/>
         <Setter Property="Increment" Value="1"/>
     </Style>
-    <Style Selector="Button.preset">
-        <Setter Property="HorizontalAlignment" Value="Stretch"/>
-        <Setter Property="HorizontalContentAlignment" Value="Left"/>
-        <Setter Property="Padding" Value="10,6"/>
-    </Style>
     <Style Selector="Border.condition">
-        <Setter Property="Background" Value="{DynamicResource RegionColorDamp}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="12,8"/>
     </Style>
     <Style Selector="Border.condition.problem">
-        <Setter Property="BorderBrush" Value="{DynamicResource ErrorColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3ErrorBrush}"/>
     </Style>
     <Style Selector="ToggleButton.condition-header, ToggleButton.expander">
-        <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Padding" Value="0,2"/>
-        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Padding" Value="4,2"/>
+        <Setter Property="CornerRadius" Value="8"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
     </Style>
-    <Style Selector="ToggleButton.condition-header:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.condition-header:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.condition-header:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.expander:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.expander:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.expander:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="ToggleButton.condition-header, ToggleButton.condition-header:checked, ToggleButton.condition-header:pointerover, ToggleButton.condition-header:pressed, ToggleButton.expander, ToggleButton.expander:checked, ToggleButton.expander:pointerover, ToggleButton.expander:pressed">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{DynamicResource FontColor}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
+        <Setter Property="FontWeight" Value="Normal"/>
     </Style>
     <Style Selector="TextBlock.condition-title">
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Medium"/>
     </Style>
     <Style Selector="TextBlock.problem">
-        <Setter Property="Foreground" Value="{DynamicResource ErrorColor}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3ErrorBrush}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
@@ -417,9 +429,9 @@
     </Style>
     <Style Selector="Border.choice-list">
         <Setter Property="MaxHeight" Value="200"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="8,2"/>
     </Style>
     <Style Selector="Border.choice-list.colors">
@@ -443,41 +455,36 @@
     <Style Selector="TabControl.analysis">
         <Setter Property="Padding" Value="0,8,0,0"/>
     </Style>
-    <Style Selector="TabControl.analysis TabItem">
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="MinHeight" Value="32"/>
-        <Setter Property="Padding" Value="8,0"/>
-    </Style>
     <Style Selector="ListBox.results">
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="4"/>
     </Style>
     <Style Selector="ListBox.results ListBoxItem">
-        <Setter Property="Padding" Value="10,6"/>
-        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Padding" Value="12,6"/>
     </Style>
 
     <Style Selector="Border.callout">
-        <Setter Property="Background" Value="{DynamicResource RegionColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="10,8"/>
         <Setter Property="MaxWidth" Value="300"/>
-        <Setter Property="BoxShadow" Value="0 2 10 0 #59000000"/>
+        <Setter Property="BoxShadow" Value="0 1 2 0 #4d000000, 0 2 6 2 #26000000"/>
     </Style>
     <Style Selector="StackPanel.callout">
         <Setter Property="Spacing" Value="4"/>
     </Style>
     <Style Selector="TextBlock.callout-title">
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Margin" Value="8,0"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
     <Style Selector="TextBox.callout-title">
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="16"/>
+        <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Margin" Value="4,0"/>
         <Setter Property="Padding" Value="4,2"/>
@@ -485,7 +492,7 @@
         <Setter Property="MinWidth" Value="96"/>
         <Setter Property="MaxLength" Value="64"/>
     </Style>
-    <Style Selector="TextBox.callout-title:not(:focus):not(:pointerover) /template/ Border#PART_BorderElement">
+    <Style Selector="TextBox.callout-title:not(:focus):not(:pointerover)">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
     </Style>
@@ -493,29 +500,30 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
     </Style>
     <Style Selector="ToggleButton.expander controls|SvgIcon.chevron, ToggleButton.condition-header controls|SvgIcon.chevron">
-        <Setter Property="Width" Value="16"/>
-        <Setter Property="Height" Value="16"/>
-        <Setter Property="Margin" Value="0,0,4,0"/>
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Height" Value="18"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
         <Setter Property="RenderTransform" Value="rotate(0deg)"/>
         <Setter Property="Transitions">
             <Transitions>
-                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12"/>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/>
             </Transitions>
         </Setter>
     </Style>
     <Style Selector="ToggleButton.condition-header controls|SvgIcon.chevron">
         <Setter Property="VerticalAlignment" Value="Top"/>
-        <Setter Property="Margin" Value="0,2,4,0"/>
+        <Setter Property="Margin" Value="0,1,6,0"/>
     </Style>
     <Style Selector="ToggleButton.expander:checked controls|SvgIcon.chevron, ToggleButton.condition-header:checked controls|SvgIcon.chevron">
         <Setter Property="RenderTransform" Value="rotate(90deg)"/>
     </Style>
     <Style Selector="Border.chest-list">
         <Setter Property="MaxHeight" Value="240"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="6,2"/>
     </Style>
     <Style Selector="ItemsControl.chests">
@@ -524,22 +532,19 @@
     <Style Selector="ItemsControl.chest-contents">
         <Setter Property="Margin" Value="20,0,0,6"/>
     </Style>
-    <Style Selector="Button.card-close">
-        <Setter Property="Padding" Value="4"/>
-        <Setter Property="Background" Value="Transparent"/>
+    <Style Selector="m3c|IconButton.card-close">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
-    <Style Selector="Button.card-close controls|SvgIcon">
-        <Setter Property="Width" Value="16"/>
-        <Setter Property="Height" Value="16"/>
+    <Style Selector="m3c|IconButton.card-close controls|SvgIcon">
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Height" Value="18"/>
     </Style>
     <Style Selector="WrapPanel.card-actions">
-        <Setter Property="ItemSpacing" Value="6"/>
-        <Setter Property="LineSpacing" Value="6"/>
+        <Setter Property="ItemSpacing" Value="8"/>
+        <Setter Property="LineSpacing" Value="8"/>
         <Setter Property="Margin" Value="0,4,0,0"/>
-    </Style>
-    <Style Selector="WrapPanel.card-actions > Button">
-        <Setter Property="Padding" Value="10,4"/>
     </Style>
     <Style Selector="StackPanel.notice">
         <Setter Property="Spacing" Value="8"/>
@@ -550,33 +555,30 @@
     </Style>
 
     <Style Selector="Border.task-card">
-        <Setter Property="Background" Value="{DynamicResource RegionColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="10,6,4,6"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="16,8,4,8"/>
         <Setter Property="Margin" Value="12"/>
         <Setter Property="MinWidth" Value="200"/>
         <Setter Property="MaxWidth" Value="320"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
-        <Setter Property="BoxShadow" Value="0 2 10 0 #59000000"/>
+        <Setter Property="BoxShadow" Value="0 1 3 0 #4d000000, 0 4 8 3 #26000000"/>
     </Style>
     <Style Selector="TextBlock.task-title">
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
 
     <Style Selector="Border.legend">
-        <Setter Property="Background" Value="{DynamicResource RegionColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
-        <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="12,8"/>
         <Setter Property="Margin" Value="12"/>
         <Setter Property="HorizontalAlignment" Value="Right"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="BoxShadow" Value="0 1 2 0 #4d000000, 0 1 3 1 #26000000"/>
     </Style>
     <Style Selector="StackPanel.legend">
         <Setter Property="Spacing" Value="4"/>
@@ -584,22 +586,22 @@
     </Style>
     <Style Selector="TextBlock.legend-title">
         <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Medium"/>
     </Style>
     <Style Selector="TextBlock.legend-label">
         <Setter Property="FontSize" Value="11"/>
-        <Setter Property="Foreground" Value="{DynamicResource FontColorDamp}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceVariantBrush}"/>
     </Style>
     <Style Selector="Border.legend-ramp">
         <Setter Property="Height" Value="10"/>
-        <Setter Property="CornerRadius" Value="3"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
     </Style>
 
     <Style Selector="Border.status-bar">
-        <Setter Property="Background" Value="{DynamicResource RegionColor}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineVariantBrush}"/>
         <Setter Property="BorderThickness" Value="0,1,0,0"/>
         <Setter Property="MinHeight" Value="26"/>
     </Style>
@@ -607,25 +609,24 @@
         <Setter Property="Margin" Value="12,4"/>
     </Style>
     <Style Selector="ProgressBar.status-progress">
+        <Setter Property="Theme" Value="{StaticResource StatusProgress}"/>
         <Setter Property="MinWidth" Value="0"/>
         <Setter Property="MinHeight" Value="0"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="VerticalAlignment" Value="Stretch"/>
-        <Setter Property="Padding" Value="0"/>
-        <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="0"/>
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{DynamicResource ProgressColor}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Md3SecondaryContainerBrush}"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
     </Style>
     <Style Selector="Border.hover-chip">
-        <Setter Property="Background" Value="{DynamicResource RegionColor}"/>
-        <Setter Property="CornerRadius" Value="6"/>
-        <Setter Property="Padding" Value="10,4"/>
+        <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerHighBrush}"/>
+        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="Padding" Value="12,4"/>
         <Setter Property="Margin" Value="8"/>
         <Setter Property="HorizontalAlignment" Value="Left"/>
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="BoxShadow" Value="0 1 2 0 #4d000000, 0 1 3 1 #26000000"/>
     </Style>
 
 </Styles>

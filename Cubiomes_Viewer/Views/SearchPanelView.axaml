@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:controls="using:Cubiomes_Viewer.Controls"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Cubiomes_Viewer.ViewModels"
              xmlns:views="using:Cubiomes_Viewer.Views"
@@ -170,9 +171,9 @@
                                 </StackPanel>
                             </Grid>
                         </ToggleButton>
-                        <Button Grid.Column="1" Classes="card-close" Command="{Binding RemoveCommand}" ToolTip.Tip="{Binding RemoveLabel}">
+                        <m3c:IconButton Grid.Column="1" Classes="card-close" Command="{Binding RemoveCommand}" ToolTip.Tip="{Binding RemoveLabel}">
                             <controls:SvgIcon Source="{StaticResource CloseIcon}"/>
-                        </Button>
+                        </m3c:IconButton>
                     </Grid>
                     <ItemsControl ItemsSource="{Binding Problems}" ItemTemplate="{StaticResource ProblemTemplate}" IsVisible="{Binding HasProblems}"/>
 
@@ -225,7 +226,7 @@
                 <TextBlock Classes="title" Text="{Binding Title}"/>
 
                 <StackPanel Classes="form" DataContext="{Binding Presets}" x:DataType="vm:SearchPresetsViewModel">
-                    <DropDownButton Classes="fill" Content="{Binding ExamplesLabel}">
+                    <DropDownButton Classes="fill outlined" Content="{Binding ExamplesLabel}">
                         <DropDownButton.Flyout>
                             <MenuFlyout ItemsSource="{Binding Examples}" Placement="BottomEdgeAlignedLeft">
                                 <MenuFlyout.ItemContainerTheme>
@@ -244,9 +245,9 @@
                             <DataTemplate x:DataType="vm:PresetEntryViewModel">
                                 <Grid ColumnDefinitions="*,Auto">
                                     <Button Classes="preset" Content="{Binding Name}" Command="{Binding OpenCommand}"/>
-                                    <Button Grid.Column="1" Classes="card-close" Command="{Binding DeleteCommand}" ToolTip.Tip="{Binding DeleteLabel}">
+                                    <m3c:IconButton Grid.Column="1" Classes="card-close" Command="{Binding DeleteCommand}" ToolTip.Tip="{Binding DeleteLabel}">
                                         <controls:SvgIcon Source="{StaticResource CloseIcon}"/>
-                                    </Button>
+                                    </m3c:IconButton>
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -260,7 +261,7 @@
                     <TextBlock Classes="section" Text="{Binding ConditionsLabel}"/>
                     <TextBlock Classes="damp" Text="{Binding NoConditionsHint}" TextWrapping="Wrap" IsVisible="{Binding !HasConditions}"/>
                     <ItemsControl Classes="conditions" ItemsSource="{Binding Conditions}"/>
-                    <DropDownButton Classes="fill" Content="{Binding AddConditionLabel}">
+                    <DropDownButton Classes="fill outlined" Content="{Binding AddConditionLabel}">
                         <DropDownButton.Flyout>
                             <MenuFlyout ItemsSource="{Binding ConditionKinds}" Placement="BottomEdgeAlignedLeft">
                                 <MenuFlyout.ItemContainerTheme>
@@ -330,7 +331,7 @@
                 <StackPanel Classes="form" DataContext="{Binding Results}" x:DataType="vm:SearchResultsViewModel">
                     <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Classes="section" Text="{Binding Title}"/>
-                        <Button Grid.Column="1" Classes="compact" Content="{Binding CopyLabel}" Command="{Binding CopyCommand}" IsVisible="{Binding HasSeeds}"/>
+                        <Button Grid.Column="1" Classes="compact text" Content="{Binding CopyLabel}" Command="{Binding CopyCommand}" IsVisible="{Binding HasSeeds}"/>
                     </Grid>
                     <TextBlock Classes="damp" Text="{Binding NoSeedsLabel}" IsVisible="{Binding !HasSeeds}"/>
                     <TextBlock Classes="damp" Text="{Binding OpenHint}" TextWrapping="Wrap" IsVisible="{Binding HasSeeds}"/>
@@ -342,11 +343,11 @@
                 <TextBlock Classes="damp" Text="{Binding SessionHint}" TextWrapping="Wrap"/>
                 <Grid Classes="pair" ColumnDefinitions="*,Auto" DataContext="{Binding Presets}" x:DataType="vm:SearchPresetsViewModel">
                     <TextBox Text="{Binding NewName}" PlaceholderText="{Binding NamePlaceholder}"/>
-                    <Button Grid.Column="1" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}"/>
+                    <Button Grid.Column="1" Classes="outlined" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}"/>
                 </Grid>
                 <WrapPanel Classes="card-actions">
-                    <Button Content="{Binding SaveLabel}" Command="{Binding SaveSessionCommand}"/>
-                    <Button Content="{Binding OpenLabel}" Command="{Binding OpenSessionCommand}"/>
+                    <Button Classes="outlined" Content="{Binding SaveLabel}" Command="{Binding SaveSessionCommand}"/>
+                    <Button Classes="outlined" Content="{Binding OpenLabel}" Command="{Binding OpenSessionCommand}"/>
                 </WrapPanel>
             </StackPanel>
         </ScrollViewer>
@@ -356,8 +357,8 @@
                 <WrapPanel Classes="card-actions">
                     <Button Classes="accent" Content="{Binding StartLabel}" Command="{Binding StartCommand}" IsVisible="{Binding IsStartShown}"/>
                     <Button Classes="accent" Content="{Binding ContinueLabel}" Command="{Binding ContinueCommand}" IsVisible="{Binding CanContinue}"/>
-                    <Button Content="{Binding StopLabel}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}"/>
-                    <Button Content="{Binding ClearLabel}" Command="{Binding ClearCommand}" ToolTip.Tip="{Binding ClearHint}" IsVisible="{Binding HasSearch}"/>
+                    <Button Classes="outlined" Content="{Binding StopLabel}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}"/>
+                    <Button Classes="outlined" Content="{Binding ClearLabel}" Command="{Binding ClearCommand}" ToolTip.Tip="{Binding ClearHint}" IsVisible="{Binding HasSearch}"/>
                 </WrapPanel>
                 <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" IsVisible="{Binding HasSearch}"/>
                 <TextBlock Classes="damp" Text="{Binding ProgressText}" TextWrapping="Wrap" IsVisible="{Binding HasSearch}"/>

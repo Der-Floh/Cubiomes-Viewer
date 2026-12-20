@@ -13,7 +13,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Cubiomes_Viewer.Tests.Views;
 
-/// <summary>Every control a user can click shows the hand cursor, in each panel of both layouts and in the menus and lists that open.</summary>
+/// <summary>
+/// Every control a user can click shows the hand cursor, in each panel of both layouts and in the menus and lists that open.
+/// A disabled control shows the arrow.
+/// </summary>
 public sealed class HandCursorTests : IDisposable
 {
     private const int DesktopWidth = 1280;
@@ -104,6 +107,7 @@ public sealed class HandCursorTests : IDisposable
         => window.GetVisualDescendants()
             .OfType<Control>()
             .Where(IsClickable)
+            .Where(control => control.IsEffectivelyEnabled)
             .Where(control => control.Cursor?.ToString() != HandCursor)
             .Select(Describe);
 

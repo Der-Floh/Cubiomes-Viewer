@@ -25,6 +25,8 @@ public sealed class StatusBarViewTests : IDisposable
     private const int TopBorder = 1;
     private const int TextInset = 12;
     private const int TextGap = 16;
+    private const string ProgressFillKey = "Md3SecondaryContainerBrush";
+    private const string StripKey = "Md3SurfaceContainerBrush";
 
     private readonly ServiceProvider _services = TestServices.Create(services => services.AddSingleton<IUpdateService>(new FakeUpdateService { CurrentVersion = "1.2.3" }));
     private readonly StatusBarViewModel _statusBar;
@@ -54,8 +56,8 @@ public sealed class StatusBarViewTests : IDisposable
         action.Report(0.5);
         using var frame = CaptureFrame();
 
-        Assert.Equal(new PixelRect(0, TopBorder, StripWidth / 2, StripHeight - TopBorder), FramePixels.Find(frame, GetColor("ProgressColor")).Bounds);
-        Assert.Equal(StripWidth / 2, FramePixels.Find(frame, GetColor("RegionColor")).Bounds.X);
+        Assert.Equal(new PixelRect(0, TopBorder, StripWidth / 2, StripHeight - TopBorder), FramePixels.Find(frame, GetColor(ProgressFillKey)).Bounds);
+        Assert.Equal(StripWidth / 2, FramePixels.Find(frame, GetColor(StripKey)).Bounds.X);
     }
 
     [AvaloniaFact]
@@ -68,7 +70,7 @@ public sealed class StatusBarViewTests : IDisposable
         action.Dispose();
         using var frame = CaptureFrame();
 
-        Assert.Equal(0, FramePixels.Find(frame, GetColor("ProgressColor")).Count);
+        Assert.Equal(0, FramePixels.Find(frame, GetColor(ProgressFillKey)).Count);
     }
 
     [AvaloniaFact]

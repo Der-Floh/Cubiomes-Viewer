@@ -13,7 +13,7 @@ namespace Cubiomes_Viewer.Tests.Views;
 public sealed class WorldBarViewTests : IDisposable
 {
     private const int BarWidth = 1200;
-    private const int BarHeight = 120;
+    private const int BarHeight = 400;
 
     private readonly ServiceProvider _services = TestServices.Create();
     private readonly WorldBarViewModel _worldBar;

@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:controls="using:Cubiomes_Viewer.Controls"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Cubiomes_Viewer.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="60"
@@ -17,15 +18,15 @@
                         <KeyBinding Gesture="Escape" Command="{Binding RevertSeedCommand}"/>
                     </TextBox.KeyBindings>
                     <TextBox.InnerRightContent>
-                        <Button Classes="seed-open" Command="{Binding ApplySeedCommand}" ToolTip.Tip="{Binding OpenSeedLabel}" IsVisible="{Binding IsSeedPending}">
+                        <m3c:IconButton Classes="seed-open" Command="{Binding ApplySeedCommand}" ToolTip.Tip="{Binding OpenSeedLabel}" IsVisible="{Binding IsSeedPending}">
                             <controls:SvgIcon Source="{StaticResource ForwardIcon}"/>
-                        </Button>
+                        </m3c:IconButton>
                     </TextBox.InnerRightContent>
                 </TextBox>
-                <Button Classes="icon" Command="{Binding RandomSeedCommand}" ToolTip.Tip="{Binding RandomSeedLabel}">
+                <m3c:IconButton Classes="icon" Command="{Binding RandomSeedCommand}" ToolTip.Tip="{Binding RandomSeedLabel}">
                     <controls:SvgIcon Source="{StaticResource DiceIcon}"/>
-                </Button>
-                <DropDownButton Content="{Binding RecentSeedsLabel}" IsEnabled="{Binding HasRecentSeeds}" VerticalAlignment="Center">
+                </m3c:IconButton>
+                <DropDownButton Classes="text" Content="{Binding RecentSeedsLabel}" IsEnabled="{Binding HasRecentSeeds}" VerticalAlignment="Center">
                     <DropDownButton.Flyout>
                         <MenuFlyout ItemsSource="{Binding RecentSeeds}" Placement="BottomEdgeAlignedLeft">
                             <MenuFlyout.ItemContainerTheme>
@@ -52,15 +53,15 @@
             </WrapPanel>
 
             <WrapPanel Classes="toolbar-group">
-                <Button Classes="icon" Command="{Binding Map.GoBackCommand}" ToolTip.Tip="{Binding BackLabel}" ToolTip.ShowOnDisabled="True">
+                <m3c:IconButton Classes="icon" Command="{Binding Map.GoBackCommand}" ToolTip.Tip="{Binding BackLabel}" ToolTip.ShowOnDisabled="True">
                     <controls:SvgIcon Source="{StaticResource BackIcon}"/>
-                </Button>
-                <Button Classes="icon" Command="{Binding Map.GoForwardCommand}" ToolTip.Tip="{Binding ForwardLabel}" ToolTip.ShowOnDisabled="True">
+                </m3c:IconButton>
+                <m3c:IconButton Classes="icon" Command="{Binding Map.GoForwardCommand}" ToolTip.Tip="{Binding ForwardLabel}" ToolTip.ShowOnDisabled="True">
                     <controls:SvgIcon Source="{StaticResource ForwardIcon}"/>
-                </Button>
-                <Button Classes="icon" ToolTip.Tip="{Binding GoToLabel}">
+                </m3c:IconButton>
+                <m3c:IconButton Classes="icon" ToolTip.Tip="{Binding GoToLabel}">
                     <controls:SvgIcon Source="{StaticResource GoToIcon}"/>
-                    <Button.Flyout>
+                    <m3c:IconButton.Flyout>
                         <Flyout>
                             <StackPanel Classes="flyout-form">
                                 <TextBlock Classes="field-label" Text="{Binding GoToXLabel}"/>
@@ -70,20 +71,20 @@
                                 <Button Content="{Binding GoLabel}" Command="{Binding GoToCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
                             </StackPanel>
                         </Flyout>
-                    </Button.Flyout>
-                </Button>
-                <Button Classes="icon" Command="{Binding Map.GoToOriginCommand}" ToolTip.Tip="{Binding OriginLabel}">
+                    </m3c:IconButton.Flyout>
+                </m3c:IconButton>
+                <m3c:IconButton Classes="icon" Command="{Binding Map.GoToOriginCommand}" ToolTip.Tip="{Binding OriginLabel}">
                     <controls:SvgIcon Source="{StaticResource HomeIcon}"/>
-                </Button>
-                <ToggleButton Classes="icon" IsChecked="{Binding Map.IsPlacingPin}" ToolTip.Tip="{Binding PlacePinLabel}">
+                </m3c:IconButton>
+                <m3c:IconToggleButton Classes="icon" IsChecked="{Binding Map.IsPlacingPin}" ToolTip.Tip="{Binding PlacePinLabel}">
                     <controls:SvgIcon Source="{StaticResource PinDropIcon}"/>
-                </ToggleButton>
-                <Button Classes="icon" Command="{Binding Map.ZoomOutCommand}" ToolTip.Tip="{Binding ZoomOutLabel}">
+                </m3c:IconToggleButton>
+                <m3c:IconButton Classes="icon" Command="{Binding Map.ZoomOutCommand}" ToolTip.Tip="{Binding ZoomOutLabel}">
                     <controls:SvgIcon Source="{StaticResource MinusIcon}"/>
-                </Button>
-                <Button Classes="icon" Command="{Binding Map.ZoomInCommand}" ToolTip.Tip="{Binding ZoomInLabel}">
+                </m3c:IconButton>
+                <m3c:IconButton Classes="icon" Command="{Binding Map.ZoomInCommand}" ToolTip.Tip="{Binding ZoomInLabel}">
                     <controls:SvgIcon Source="{StaticResource PlusIcon}"/>
-                </Button>
+                </m3c:IconButton>
             </WrapPanel>
         </WrapPanel>
     </Border>

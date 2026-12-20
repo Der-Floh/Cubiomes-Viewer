@@ -12,8 +12,8 @@
         <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
         <WrapPanel Classes="card-actions">
             <Button Classes="accent" Content="{Binding OpenLabel}" Command="{Binding OpenCommand}" NotificationCard.CloseOnClick="True"/>
-            <Button Content="{Binding DismissLabel}" NotificationCard.CloseOnClick="True"/>
-            <Button Content="{Binding DontShowAgainLabel}" Command="{Binding DontShowAgainCommand}" NotificationCard.CloseOnClick="True"/>
+            <Button Classes="text" Content="{Binding DismissLabel}" NotificationCard.CloseOnClick="True"/>
+            <Button Classes="text" Content="{Binding DontShowAgainLabel}" Command="{Binding DontShowAgainCommand}" NotificationCard.CloseOnClick="True"/>
         </WrapPanel>
     </StackPanel>
 

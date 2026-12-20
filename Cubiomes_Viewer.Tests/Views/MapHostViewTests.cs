@@ -534,6 +534,8 @@ public sealed class MapHostViewTests : IDisposable
         HeadlessInput.Click(_window.GetVisualDescendants().OfType<MenuItem>().Single(item => Equals(item.Header, "Find nearest structure")));
         var village = _window.GetVisualDescendants().OfType<MenuItem>().Single(item => Equals(item.Header, "Village"));
         Assert.Same(_services.GetRequiredService<IMapStyleService>().GetStructureMarker(StructureType.Village), Assert.IsType<MarkerBadgeView>(village.Icon).DataContext);
+        village.BringIntoView();
+        HeadlessInput.Render();
         HeadlessInput.Click(village);
 
         Assert.False(menu.IsOpen, "The menu stayed open.");
