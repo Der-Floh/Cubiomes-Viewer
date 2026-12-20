@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Cubiomes_Viewer.Controls"
         xmlns:m3c="using:Material3.Avalonia.Controls"
         x:Class="Cubiomes_Viewer.Accents.CompactStyles">
 
@@ -30,6 +31,17 @@
     </Style>
     <Style Selector="TabItem">
         <Setter Property="MinHeight" Value="40"/>
+    </Style>
+    <Style Selector="controls|SettingSwitch">
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Padding" Value="16,2"/>
+    </Style>
+    <Style Selector="m3c|ExpandableSettingItem /template/ Border#PART_Header">
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Padding" Value="16,4"/>
+    </Style>
+    <Style Selector="ListBox.segmented ListBoxItem">
+        <Setter Property="MinHeight" Value="30"/>
     </Style>
 
 </Styles>

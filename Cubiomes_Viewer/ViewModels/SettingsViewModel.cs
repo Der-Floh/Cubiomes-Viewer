@@ -99,7 +99,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
 
     public ObservableCollection<ComboChoice<AppTheme>> Themes { get; } =
     [
-        new() { Display = "Follow system", Value = AppTheme.System },
+        new() { Display = "System", Value = AppTheme.System },
         new() { Display = "Light", Value = AppTheme.Light },
         new() { Display = "Dark", Value = AppTheme.Dark },
     ];

@@ -19,39 +19,45 @@
     <UserControl.DataTemplates>
         <DataTemplate x:DataType="vm:StructureFieldsViewModel">
             <StackPanel Classes="form">
-                <TextBlock Classes="field-label" Text="{Binding TypeLabel}"/>
-                <ComboBox Classes="fill" ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}"/>
-                <TextBlock Classes="field-label" Text="{Binding TraitLabel}" IsVisible="{Binding HasTraits}"/>
-                <ComboBox Classes="fill" ItemsSource="{Binding Traits}" SelectedItem="{Binding SelectedTrait}" IsVisible="{Binding HasTraits}"/>
+                <controls:LabeledField Label="{Binding TypeLabel}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}"/>
+                </controls:LabeledField>
+                <controls:LabeledField Label="{Binding TraitLabel}" IsVisible="{Binding HasTraits}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Traits}" SelectedItem="{Binding SelectedTrait}"/>
+                </controls:LabeledField>
                 <ContentControl Content="{Binding Loot}"/>
             </StackPanel>
         </DataTemplate>
         <DataTemplate x:DataType="vm:LootFieldsViewModel">
             <StackPanel Classes="form" IsVisible="{Binding IsShown}">
-                <TextBlock Classes="field-label" Text="{Binding ItemLabel}"/>
-                <ComboBox Classes="fill" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"/>
+                <controls:LabeledField Label="{Binding ItemLabel}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"/>
+                </controls:LabeledField>
                 <StackPanel Classes="form" IsVisible="{Binding HasItem}">
-                    <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                        <TextBlock Classes="field-label" Text="{Binding CountLabel}"/>
-                        <TextBlock Grid.Column="1" Classes="field-label" Text="{Binding ScopeLabel}"/>
-                        <NumericUpDown Grid.Row="1" Value="{Binding MinCount}" Minimum="{Binding CountMinimum}" Maximum="{Binding CountMaximum}" Increment="1" FormatString="0"/>
-                        <ComboBox Grid.Row="1" Grid.Column="1" Classes="fill" ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}"/>
-                    </Grid>
-                    <TextBlock Classes="field-label" Text="{Binding EnchantmentLabel}" IsVisible="{Binding HasEnchantments}"/>
-                    <ComboBox Classes="fill" ItemsSource="{Binding Enchantments}" SelectedItem="{Binding SelectedEnchantment}" IsVisible="{Binding HasEnchantments}"/>
-                    <TextBlock Classes="field-label" Text="{Binding LevelLabel}" IsVisible="{Binding HasLevels}"/>
-                    <NumericUpDown Value="{Binding MinLevel}" Minimum="{Binding LevelMinimum}" Maximum="{Binding LevelMaximum}" Increment="1" FormatString="0"
-                                   IsVisible="{Binding HasLevels}"/>
+                    <controls:LabeledField Label="{Binding CountLabel}">
+                        <NumericUpDown Value="{Binding MinCount}" Minimum="{Binding CountMinimum}" Maximum="{Binding CountMaximum}" Increment="1" FormatString="0"/>
+                    </controls:LabeledField>
+                    <controls:LabeledField Label="{Binding ScopeLabel}">
+                        <ComboBox Classes="fill" ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}"/>
+                    </controls:LabeledField>
+                    <controls:LabeledField Label="{Binding EnchantmentLabel}" IsVisible="{Binding HasEnchantments}">
+                        <ComboBox Classes="fill" ItemsSource="{Binding Enchantments}" SelectedItem="{Binding SelectedEnchantment}"/>
+                    </controls:LabeledField>
+                    <controls:LabeledField Label="{Binding LevelLabel}" IsVisible="{Binding HasLevels}">
+                        <NumericUpDown Value="{Binding MinLevel}" Minimum="{Binding LevelMinimum}" Maximum="{Binding LevelMaximum}" Increment="1" FormatString="0"/>
+                    </controls:LabeledField>
                 </StackPanel>
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:DataType="vm:QuadHutFieldsViewModel">
             <StackPanel Classes="form">
-                <TextBlock Classes="field-label" Text="{Binding TypeLabel}"/>
-                <ComboBox Classes="fill" ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}"/>
-                <TextBlock Classes="field-label" Text="{Binding QualityLabel}"/>
-                <ComboBox Classes="fill" ItemsSource="{Binding Qualities}" SelectedItem="{Binding SelectedQuality}"/>
+                <controls:LabeledField Label="{Binding TypeLabel}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}"/>
+                </controls:LabeledField>
+                <controls:LabeledField Label="{Binding QualityLabel}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Qualities}" SelectedItem="{Binding SelectedQuality}"/>
+                </controls:LabeledField>
             </StackPanel>
         </DataTemplate>
 
@@ -66,10 +72,12 @@
 
         <DataTemplate x:DataType="vm:BiomePickerViewModel">
             <StackPanel Classes="form">
-                <TextBlock Classes="field-label" Text="{Binding DimensionLabel}"/>
-                <ComboBox Classes="fill" ItemsSource="{Binding Dimensions}" SelectedItem="{Binding SelectedDimension}"/>
-                <TextBlock Classes="field-label" Text="{Binding BiomesLabel}"/>
-                <TextBox Text="{Binding Filter}" PlaceholderText="{Binding FilterPlaceholder}"/>
+                <controls:LabeledField Label="{Binding DimensionLabel}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Dimensions}" SelectedItem="{Binding SelectedDimension}"/>
+                </controls:LabeledField>
+                <controls:LabeledField Label="{Binding BiomesLabel}">
+                    <TextBox Text="{Binding Filter}" PlaceholderText="{Binding FilterPlaceholder}"/>
+                </controls:LabeledField>
                 <Border Classes="choice-list">
                     <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding Biomes}"/>
@@ -83,46 +91,51 @@
             <StackPanel Classes="form">
                 <ContentControl Content="{Binding Picker}"/>
                 <controls:InfoHint Text="{Binding PatchHint}">
-                    <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                        <TextBlock Classes="field-label" Text="{Binding MinChunksLabel}"/>
-                        <NumericUpDown Grid.Row="1" Value="{Binding MinChunks}" Minimum="{Binding MinChunksMinimum}" Maximum="{Binding MinChunksMaximum}" Increment="10" FormatString="0"/>
-                        <TextBlock Grid.Column="1" Classes="field-label" Text="{Binding ScaleLabel}"/>
-                        <ComboBox Grid.Row="1" Grid.Column="1" Classes="fill" ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"/>
-                    </Grid>
+                    <controls:LabeledField Label="{Binding MinChunksLabel}">
+                        <NumericUpDown Value="{Binding MinChunks}" Minimum="{Binding MinChunksMinimum}" Maximum="{Binding MinChunksMaximum}" Increment="10" FormatString="0"/>
+                    </controls:LabeledField>
                 </controls:InfoHint>
-                <TextBlock Classes="field-label" Text="{Binding HeightLabel}"/>
-                <NumericUpDown Value="{Binding Height}" Minimum="{Binding MinHeight}" Maximum="{Binding MaxHeight}" Increment="8" FormatString="0"/>
+                <controls:LabeledField Label="{Binding ScaleLabel}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"/>
+                </controls:LabeledField>
+                <controls:LabeledField Label="{Binding HeightLabel}">
+                    <NumericUpDown Value="{Binding Height}" Minimum="{Binding MinHeight}" Maximum="{Binding MaxHeight}" Increment="8" FormatString="0"/>
+                </controls:LabeledField>
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:DataType="vm:BiomeFieldsViewModel">
             <StackPanel Classes="form">
                 <ContentControl Content="{Binding Picker}"/>
-                <TextBlock Classes="field-label" Text="{Binding MatchLabel}"/>
-                <ComboBox Classes="fill" ItemsSource="{Binding Matches}" SelectedItem="{Binding SelectedMatch}"/>
+                <controls:LabeledField Label="{Binding MatchLabel}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Matches}" SelectedItem="{Binding SelectedMatch}"/>
+                </controls:LabeledField>
                 <controls:InfoHint Text="{Binding ShareHint}" IsVisible="{Binding IsShare}">
-                    <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                        <TextBlock Classes="field-label" Text="{Binding ShareLabel}"/>
-                        <NumericUpDown Grid.Row="1" Value="{Binding SharePercent}" Minimum="{Binding MinSharePercent}" Maximum="{Binding MaxSharePercent}" Increment="5" FormatString="0"/>
-                        <TextBlock Grid.Column="1" Classes="field-label" Text="{Binding SamplesLabel}"/>
-                        <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Samples}" Minimum="{Binding MinSamples}" Maximum="{Binding MaxSamples}" Increment="100" FormatString="0"/>
+                    <Grid Classes="pair" ColumnDefinitions="*,*">
+                        <controls:LabeledField Label="{Binding ShareLabel}">
+                            <NumericUpDown Value="{Binding SharePercent}" Minimum="{Binding MinSharePercent}" Maximum="{Binding MaxSharePercent}" Increment="5" FormatString="0"/>
+                        </controls:LabeledField>
+                        <controls:LabeledField Grid.Column="1" Label="{Binding SamplesLabel}">
+                            <NumericUpDown Value="{Binding Samples}" Minimum="{Binding MinSamples}" Maximum="{Binding MaxSamples}" Increment="100" FormatString="0"/>
+                        </controls:LabeledField>
                     </Grid>
                 </controls:InfoHint>
-                <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                    <TextBlock Classes="field-label" Text="{Binding ScaleLabel}" IsVisible="{Binding !IsShare}"/>
-                    <ComboBox Grid.Row="1" Classes="fill" ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}" IsVisible="{Binding !IsShare}"/>
-                    <TextBlock Grid.Column="1" Classes="field-label" Text="{Binding HeightLabel}"/>
-                    <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Height}" Minimum="{Binding MinHeight}" Maximum="{Binding MaxHeight}" Increment="8" FormatString="0"/>
-                </Grid>
+                <controls:LabeledField Label="{Binding ScaleLabel}" IsVisible="{Binding !IsShare}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"/>
+                </controls:LabeledField>
+                <controls:LabeledField Label="{Binding HeightLabel}">
+                    <NumericUpDown Value="{Binding Height}" Minimum="{Binding MinHeight}" Maximum="{Binding MaxHeight}" Increment="8" FormatString="0"/>
+                </controls:LabeledField>
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:DataType="vm:StrongholdFieldsViewModel">
             <StackPanel Classes="form">
                 <controls:InfoHint Text="{Binding PortalEyesHint}">
-                    <TextBlock Classes="field-label" Text="{Binding PortalEyesLabel}"/>
+                    <controls:LabeledField Label="{Binding PortalEyesLabel}">
+                        <NumericUpDown Value="{Binding PortalEyes}" Minimum="{Binding PortalEyesMinimum}" Maximum="{Binding PortalEyesMaximum}" Increment="1" FormatString="0"/>
+                    </controls:LabeledField>
                 </controls:InfoHint>
-                <NumericUpDown Value="{Binding PortalEyes}" Minimum="{Binding PortalEyesMinimum}" Maximum="{Binding PortalEyesMaximum}" Increment="1" FormatString="0"/>
                 <ContentControl Content="{Binding Loot}"/>
             </StackPanel>
         </DataTemplate>
@@ -130,31 +143,36 @@
         <DataTemplate x:DataType="vm:TemperatureCategoryFieldsViewModel">
             <StackPanel Classes="form">
                 <controls:InfoHint Text="{Binding CategoryHint}">
-                    <TextBlock Classes="field-label" Text="{Binding CategoryLabel}"/>
+                    <controls:LabeledField Label="{Binding CategoryLabel}">
+                        <ComboBox Classes="fill" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"/>
+                    </controls:LabeledField>
                 </controls:InfoHint>
-                <ComboBox Classes="fill" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"/>
             </StackPanel>
         </DataTemplate>
 
         <DataTemplate x:DataType="vm:ClimateFieldsViewModel">
             <StackPanel Classes="form">
-                <TextBlock Classes="field-label" Text="{Binding ParameterLabel}"/>
-                <ComboBox Classes="fill" ItemsSource="{Binding Parameters}" SelectedItem="{Binding SelectedParameter}"/>
+                <controls:LabeledField Label="{Binding ParameterLabel}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Parameters}" SelectedItem="{Binding SelectedParameter}"/>
+                </controls:LabeledField>
                 <TextBlock Classes="damp" Text="{Binding ParameterHint}" TextWrapping="Wrap"/>
-                <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                    <TextBlock Classes="field-label" Text="{Binding MinLabel}"/>
-                    <NumericUpDown Grid.Row="1" Value="{Binding Min}" Minimum="{Binding MinValue}" Maximum="{Binding MaxValue}" Increment="0.05" FormatString="0.00"/>
-                    <TextBlock Grid.Column="1" Classes="field-label" Text="{Binding MaxLabel}"/>
-                    <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Max}" Minimum="{Binding MinValue}" Maximum="{Binding MaxValue}" Increment="0.05" FormatString="0.00"/>
+                <Grid Classes="pair" ColumnDefinitions="*,*">
+                    <controls:LabeledField Label="{Binding MinLabel}">
+                        <NumericUpDown Value="{Binding Min}" Minimum="{Binding MinValue}" Maximum="{Binding MaxValue}" Increment="0.05" FormatString="0.00"/>
+                    </controls:LabeledField>
+                    <controls:LabeledField Grid.Column="1" Label="{Binding MaxLabel}">
+                        <NumericUpDown Value="{Binding Max}" Minimum="{Binding MinValue}" Maximum="{Binding MaxValue}" Increment="0.05" FormatString="0.00"/>
+                    </controls:LabeledField>
                 </Grid>
-                <TextBlock Classes="field-label" Text="{Binding MatchLabel}"/>
-                <ComboBox Classes="fill" ItemsSource="{Binding Matches}" SelectedItem="{Binding SelectedMatch}"/>
-                <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                    <TextBlock Classes="field-label" Text="{Binding ScaleLabel}"/>
-                    <ComboBox Grid.Row="1" Classes="fill" ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"/>
-                    <TextBlock Grid.Column="1" Classes="field-label" Text="{Binding HeightLabel}" IsVisible="{Binding HasHeight}"/>
-                    <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Height}" Minimum="{Binding MinHeight}" Maximum="{Binding MaxHeight}" Increment="8" FormatString="0" IsVisible="{Binding HasHeight}"/>
-                </Grid>
+                <controls:LabeledField Label="{Binding MatchLabel}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Matches}" SelectedItem="{Binding SelectedMatch}"/>
+                </controls:LabeledField>
+                <controls:LabeledField Label="{Binding ScaleLabel}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"/>
+                </controls:LabeledField>
+                <controls:LabeledField Label="{Binding HeightLabel}" IsVisible="{Binding HasHeight}">
+                    <NumericUpDown Value="{Binding Height}" Minimum="{Binding MinHeight}" Maximum="{Binding MaxHeight}" Increment="8" FormatString="0"/>
+                </controls:LabeledField>
             </StackPanel>
         </DataTemplate>
 
@@ -180,40 +198,42 @@
                     <StackPanel Classes="form" IsVisible="{Binding IsExpanded}">
                         <ContentControl Content="{Binding Fields}" IsVisible="{Binding Fields, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-                        <TextBlock Classes="field-label" Text="{Binding ReferenceLabel}"/>
-                        <ComboBox Classes="fill" ItemsSource="{Binding ReferenceChoices}" SelectedItem="{Binding SelectedReference}"/>
+                        <controls:LabeledField Label="{Binding ReferenceLabel}">
+                            <ComboBox Classes="fill" ItemsSource="{Binding ReferenceChoices}" SelectedItem="{Binding SelectedReference}"/>
+                        </controls:LabeledField>
 
-                        <StackPanel Classes="form" IsVisible="{Binding CanLimitFindings}">
-                            <TextBlock Classes="field-label" Text="{Binding LimitLabel}"/>
+                        <controls:LabeledField Label="{Binding LimitLabel}" IsVisible="{Binding CanLimitFindings}">
                             <ComboBox Classes="fill" ItemsSource="{Binding Limits}" SelectedItem="{Binding SelectedLimit}"/>
-                        </StackPanel>
+                        </controls:LabeledField>
 
                         <StackPanel Classes="form" IsVisible="{Binding IsAreaShown}">
-                            <TextBlock Classes="field-label" Text="{Binding ShapeLabel}"/>
-                            <ComboBox Classes="fill" ItemsSource="{Binding Shapes}" SelectedItem="{Binding SelectedShape}"/>
-                            <StackPanel Classes="form" IsVisible="{Binding IsDistanceShown}">
-                                <TextBlock Classes="field-label" Text="{Binding DistanceLabel}"/>
+                            <controls:LabeledField Label="{Binding ShapeLabel}">
+                                <ComboBox Classes="fill" ItemsSource="{Binding Shapes}" SelectedItem="{Binding SelectedShape}"/>
+                            </controls:LabeledField>
+                            <controls:LabeledField Label="{Binding DistanceLabel}" IsVisible="{Binding IsDistanceShown}">
                                 <NumericUpDown Value="{Binding Distance}" Minimum="0" Maximum="{Binding MaxOffset}" Increment="16" FormatString="0"/>
+                            </controls:LabeledField>
+                            <StackPanel Classes="form" IsVisible="{Binding IsRectangleShown}">
+                                <TextBlock Classes="field-label" Text="{Binding FromLabel}"/>
+                                <Grid Classes="pair" ColumnDefinitions="*,*">
+                                    <NumericUpDown Value="{Binding FromX}" Minimum="{Binding MinOffset}" Maximum="{Binding MaxOffset}" Increment="16" FormatString="0"/>
+                                    <NumericUpDown Grid.Column="1" Value="{Binding FromZ}" Minimum="{Binding MinOffset}" Maximum="{Binding MaxOffset}" Increment="16" FormatString="0"/>
+                                </Grid>
+                                <TextBlock Classes="field-label" Text="{Binding ToLabel}"/>
+                                <Grid Classes="pair" ColumnDefinitions="*,*">
+                                    <NumericUpDown Value="{Binding ToX}" Minimum="{Binding MinOffset}" Maximum="{Binding MaxOffset}" Increment="16" FormatString="0"/>
+                                    <NumericUpDown Grid.Column="1" Value="{Binding ToZ}" Minimum="{Binding MinOffset}" Maximum="{Binding MaxOffset}" Increment="16" FormatString="0"/>
+                                </Grid>
                             </StackPanel>
-                            <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" IsVisible="{Binding IsRectangleShown}">
-                                <TextBlock Grid.ColumnSpan="2" Classes="field-label" Text="{Binding FromLabel}"/>
-                                <NumericUpDown Grid.Row="1" Value="{Binding FromX}" Minimum="{Binding MinOffset}" Maximum="{Binding MaxOffset}" Increment="16" FormatString="0"/>
-                                <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding FromZ}" Minimum="{Binding MinOffset}" Maximum="{Binding MaxOffset}" Increment="16" FormatString="0"/>
-                                <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="field-label" Text="{Binding ToLabel}"/>
-                                <NumericUpDown Grid.Row="3" Value="{Binding ToX}" Minimum="{Binding MinOffset}" Maximum="{Binding MaxOffset}" Increment="16" FormatString="0"/>
-                                <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding ToZ}" Minimum="{Binding MinOffset}" Maximum="{Binding MaxOffset}" Increment="16" FormatString="0"/>
-                            </Grid>
                         </StackPanel>
 
                         <CheckBox Content="{Binding ExcludeLabel}" IsChecked="{Binding IsExcluded}" IsVisible="{Binding IsExcludeShown}"/>
-                        <StackPanel Classes="form" IsVisible="{Binding IsCountShown}">
-                            <TextBlock Classes="field-label" Text="{Binding CountLabel}"/>
+                        <controls:LabeledField Label="{Binding CountLabel}" IsVisible="{Binding IsCountShown}">
                             <NumericUpDown Value="{Binding Count}" Minimum="1" Maximum="{Binding MaxCount}" Increment="1" FormatString="0"/>
-                        </StackPanel>
-                        <StackPanel Classes="form" IsVisible="{Binding IsAnchorShown}">
-                            <TextBlock Classes="field-label" Text="{Binding AnchorLabel}"/>
+                        </controls:LabeledField>
+                        <controls:LabeledField Label="{Binding AnchorLabel}" IsVisible="{Binding IsAnchorShown}">
                             <ComboBox Classes="fill" ItemsSource="{Binding Anchors}" SelectedItem="{Binding SelectedAnchor}"/>
-                        </StackPanel>
+                        </controls:LabeledField>
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -278,21 +298,26 @@
                     <Separator Classes="section"/>
                     <TextBlock Classes="section" Text="{Binding SeedsLabel}"/>
                     <StackPanel Classes="form" DataContext="{Binding Seeds}" x:DataType="vm:SeedSourceViewModel">
-                        <TextBlock Classes="field-label" Text="{Binding SourceLabel}"/>
-                        <ComboBox Classes="fill" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}"/>
+                        <controls:LabeledField Label="{Binding SourceLabel}">
+                            <ComboBox Classes="fill" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}"/>
+                        </controls:LabeledField>
 
-                        <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" IsVisible="{Binding IsRangeSource}">
-                            <TextBlock Classes="field-label" Text="{Binding FirstSeedLabel}"/>
-                            <TextBox Grid.Row="1" Text="{Binding FirstSeedText}"/>
-                            <TextBlock Grid.Column="1" Classes="field-label" Text="{Binding LastSeedLabel}"/>
-                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding LastSeedText}" PlaceholderText="{Binding LastSeedPlaceholder}"/>
+                        <Grid Classes="pair" ColumnDefinitions="*,*" IsVisible="{Binding IsRangeSource}">
+                            <controls:LabeledField Label="{Binding FirstSeedLabel}">
+                                <TextBox Text="{Binding FirstSeedText}"/>
+                            </controls:LabeledField>
+                            <controls:LabeledField Grid.Column="1" Label="{Binding LastSeedLabel}">
+                                <TextBox Text="{Binding LastSeedText}" PlaceholderText="{Binding LastSeedPlaceholder}"/>
+                            </controls:LabeledField>
                         </Grid>
 
                         <StackPanel Classes="form" IsVisible="{Binding IsQuadSource}">
-                            <TextBlock Classes="field-label" Text="{Binding QuadTypeLabel}"/>
-                            <ComboBox Classes="fill" ItemsSource="{Binding QuadTypes}" SelectedItem="{Binding SelectedQuadType}"/>
-                            <TextBlock Classes="field-label" Text="{Binding QuadQualityLabel}"/>
-                            <ComboBox Classes="fill" ItemsSource="{Binding QuadQualities}" SelectedItem="{Binding SelectedQuadQuality}"/>
+                            <controls:LabeledField Label="{Binding QuadTypeLabel}">
+                                <ComboBox Classes="fill" ItemsSource="{Binding QuadTypes}" SelectedItem="{Binding SelectedQuadType}"/>
+                            </controls:LabeledField>
+                            <controls:LabeledField Label="{Binding QuadQualityLabel}">
+                                <ComboBox Classes="fill" ItemsSource="{Binding QuadQualities}" SelectedItem="{Binding SelectedQuadQuality}"/>
+                            </controls:LabeledField>
                             <controls:InfoHint Text="{Binding QuadHint}">
                                 <TextBlock Classes="field-label" Text="{Binding QuadRegionLabel}"/>
                             </controls:InfoHint>
@@ -309,21 +334,23 @@
 
                         <StackPanel Classes="form" IsVisible="{Binding IsStructureSeedSource}">
                             <controls:InfoHint Text="{Binding StructureSeedHint}">
-                                <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                                    <TextBlock Classes="field-label" Text="{Binding FirstStructureSeedLabel}"/>
-                                    <TextBox Grid.Row="1" Text="{Binding FirstStructureSeedText}"/>
-                                    <TextBlock Grid.Column="1" Classes="field-label" Text="{Binding LastStructureSeedLabel}"/>
-                                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding LastStructureSeedText}" PlaceholderText="{Binding LastSeedPlaceholder}"/>
+                                <Grid Classes="pair" ColumnDefinitions="*,*">
+                                    <controls:LabeledField Label="{Binding FirstStructureSeedLabel}">
+                                        <TextBox Text="{Binding FirstStructureSeedText}"/>
+                                    </controls:LabeledField>
+                                    <controls:LabeledField Grid.Column="1" Label="{Binding LastStructureSeedLabel}">
+                                        <TextBox Text="{Binding LastStructureSeedText}" PlaceholderText="{Binding LastSeedPlaceholder}"/>
+                                    </controls:LabeledField>
                                 </Grid>
                             </controls:InfoHint>
                         </StackPanel>
                     </StackPanel>
-                    <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                        <TextBlock Classes="field-label" Text="{Binding MaxResultsLabel}"/>
-                        <NumericUpDown Grid.Row="1" Value="{Binding MaxResults}" Minimum="1" Maximum="{Binding MaxResultsLimit}" Increment="10" FormatString="0"/>
-                        <TextBlock Grid.Column="1" Classes="field-label" Text="{Binding WorkersLabel}" IsVisible="{Binding HasWorkerChoices}"/>
-                        <ComboBox Grid.Row="1" Grid.Column="1" Classes="fill" ItemsSource="{Binding WorkerChoices}" SelectedItem="{Binding SelectedWorkers}" IsVisible="{Binding HasWorkerChoices}"/>
-                    </Grid>
+                    <controls:LabeledField Label="{Binding MaxResultsLabel}">
+                        <NumericUpDown Value="{Binding MaxResults}" Minimum="1" Maximum="{Binding MaxResultsLimit}" Increment="10" FormatString="0"/>
+                    </controls:LabeledField>
+                    <controls:LabeledField Label="{Binding WorkersLabel}" IsVisible="{Binding HasWorkerChoices}">
+                        <ComboBox Classes="fill" ItemsSource="{Binding WorkerChoices}" SelectedItem="{Binding SelectedWorkers}"/>
+                    </controls:LabeledField>
                     <ItemsControl ItemsSource="{Binding Problems}" ItemTemplate="{StaticResource ProblemTemplate}" IsVisible="{Binding HasProblems}"/>
                 </StackPanel>
 
@@ -341,10 +368,10 @@
                 <Separator Classes="section"/>
                 <TextBlock Classes="section" Text="{Binding SessionLabel}"/>
                 <TextBlock Classes="damp" Text="{Binding SessionHint}" TextWrapping="Wrap"/>
-                <Grid Classes="pair" ColumnDefinitions="*,Auto" DataContext="{Binding Presets}" x:DataType="vm:SearchPresetsViewModel">
+                <StackPanel Classes="form" DataContext="{Binding Presets}" x:DataType="vm:SearchPresetsViewModel">
                     <TextBox Text="{Binding NewName}" PlaceholderText="{Binding NamePlaceholder}"/>
-                    <Button Grid.Column="1" Classes="outlined" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}"/>
-                </Grid>
+                    <Button Classes="outlined" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}"/>
+                </StackPanel>
                 <WrapPanel Classes="card-actions">
                     <Button Classes="outlined" Content="{Binding SaveLabel}" Command="{Binding SaveSessionCommand}"/>
                     <Button Classes="outlined" Content="{Binding OpenLabel}" Command="{Binding OpenSessionCommand}"/>

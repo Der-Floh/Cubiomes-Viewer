@@ -38,7 +38,7 @@
                                         <ItemsControl Classes="feature-options" ItemsSource="{Binding Options}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:StructureFeatureOptionViewModel">
-                                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}"/>
+                                                    <m3c:FilterChip Content="{Binding Name}" IsChecked="{Binding IsChecked}"/>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
@@ -81,8 +81,9 @@
                     </WrapPanel>
                     <Border Classes="condition" IsVisible="{Binding IsEditing}">
                         <StackPanel Classes="form">
-                            <TextBlock Classes="field-label" Text="{Binding NameLabel}"/>
-                            <TextBox Text="{Binding EditName}"/>
+                            <controls:LabeledField Label="{Binding NameLabel}">
+                                <TextBox Text="{Binding EditName}"/>
+                            </controls:LabeledField>
                             <TextBlock Classes="damp" Text="{Binding EditHint}" TextWrapping="Wrap"/>
                             <TextBox Text="{Binding Filter}" PlaceholderText="{Binding FilterPlaceholder}"/>
                             <Border Classes="choice-list colors">

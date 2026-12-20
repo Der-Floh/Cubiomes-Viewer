@@ -9,6 +9,8 @@ using Cubiomes_Viewer.Service.WindowServ;
 using Cubiomes_Viewer.ViewModels;
 using Cubiomes_Viewer.Views;
 
+using Material3.Avalonia.Controls;
+
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Cubiomes_Viewer.Tests.Views;
@@ -112,15 +114,16 @@ public sealed class HandCursorTests : IDisposable
             .Select(Describe);
 
     /// <summary>
-    /// Buttons of every kind (toggles, check boxes and drop-down buttons included), the buttons of number boxes, drop-down
-    /// lists and their items, list items, tabs and menu items. The arrows that scroll a list or menu keep the arrow
-    /// cursor, as on every platform.
+    /// Buttons of every kind (toggles, check boxes, switches, chips, setting rows and drop-down buttons included), the
+    /// buttons of number boxes, drop-down lists and their items, list items, tabs, menu items and the headers of expandable
+    /// rows. The arrows that scroll a list or menu keep the arrow cursor, as on every platform.
     /// </summary>
     private static bool IsClickable(Control control)
         => control switch
         {
             RepeatButton => control.GetVisualAncestors().OfType<ButtonSpinner>().Any(),
             Button or ComboBox or ComboBoxItem or ListBoxItem or TabItem or MenuItem => !control.GetVisualAncestors().OfType<ScrollBar>().Any(),
+            Border { Name: ExpandableSettingItem.PartHeader } => control.TemplatedParent is ExpandableSettingItem,
             _ => false,
         };
 

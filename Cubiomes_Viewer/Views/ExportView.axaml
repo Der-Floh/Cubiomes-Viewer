@@ -18,27 +18,32 @@
                 <TextBlock Classes="condition-title" Text="{Binding LayerText}" TextWrapping="Wrap"/>
 
                 <StackPanel Classes="form">
-                    <TextBlock Classes="field-label" Text="{Binding SeedsLabel}"/>
-                    <ComboBox Classes="fill" ItemsSource="{Binding SeedChoices}" SelectedItem="{Binding SelectedSeeds}"/>
+                    <controls:LabeledField Label="{Binding SeedsLabel}">
+                        <ComboBox Classes="fill" ItemsSource="{Binding SeedChoices}" SelectedItem="{Binding SelectedSeeds}"/>
+                    </controls:LabeledField>
 
-                    <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                    <Grid Classes="field-label-row" ColumnDefinitions="*,Auto">
                         <TextBlock Classes="field-label" Text="{Binding FromLabel}"/>
-                        <Button Grid.Column="1" Classes="compact text" HorizontalAlignment="Right" Content="{Binding UseVisibleAreaLabel}" Command="{Binding UseVisibleAreaCommand}"/>
-                        <NumericUpDown Grid.Row="1" Classes="plain" Value="{Binding FromX}" Minimum="{Binding MinCoordinate}" Maximum="{Binding MaxCoordinate}"/>
-                        <NumericUpDown Grid.Row="1" Grid.Column="1" Classes="plain" Value="{Binding FromZ}" Minimum="{Binding MinCoordinate}" Maximum="{Binding MaxCoordinate}"/>
-                        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="field-label" Text="{Binding ToLabel}"/>
-                        <NumericUpDown Grid.Row="3" Classes="plain" Value="{Binding ToX}" Minimum="{Binding MinCoordinate}" Maximum="{Binding MaxCoordinate}"/>
-                        <NumericUpDown Grid.Row="3" Grid.Column="1" Classes="plain" Value="{Binding ToZ}" Minimum="{Binding MinCoordinate}" Maximum="{Binding MaxCoordinate}"/>
+                        <Button Grid.Column="1" Classes="compact text" Content="{Binding UseVisibleAreaLabel}" Command="{Binding UseVisibleAreaCommand}"/>
+                    </Grid>
+                    <Grid Classes="pair" ColumnDefinitions="*,*">
+                        <NumericUpDown Classes="plain" Value="{Binding FromX}" Minimum="{Binding MinCoordinate}" Maximum="{Binding MaxCoordinate}"/>
+                        <NumericUpDown Grid.Column="1" Classes="plain" Value="{Binding FromZ}" Minimum="{Binding MinCoordinate}" Maximum="{Binding MaxCoordinate}"/>
+                    </Grid>
+                    <TextBlock Classes="field-label" Text="{Binding ToLabel}"/>
+                    <Grid Classes="pair" ColumnDefinitions="*,*">
+                        <NumericUpDown Classes="plain" Value="{Binding ToX}" Minimum="{Binding MinCoordinate}" Maximum="{Binding MaxCoordinate}"/>
+                        <NumericUpDown Grid.Column="1" Classes="plain" Value="{Binding ToZ}" Minimum="{Binding MinCoordinate}" Maximum="{Binding MaxCoordinate}"/>
                     </Grid>
 
-                    <TextBlock Classes="field-label" Text="{Binding ScaleLabel}"/>
-                    <ComboBox Classes="fill" ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"/>
+                    <controls:LabeledField Label="{Binding ScaleLabel}">
+                        <ComboBox Classes="fill" ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"/>
+                    </controls:LabeledField>
 
                     <CheckBox Content="{Binding TilesLabel}" IsChecked="{Binding UseTiles}"/>
-                    <Grid Classes="pair" ColumnDefinitions="*,*" IsVisible="{Binding UseTiles}">
-                        <TextBlock Classes="field-label" Text="{Binding TileSizeLabel}"/>
-                        <NumericUpDown Grid.Column="1" Value="{Binding TileSize}" Minimum="{Binding MinTileSize}" Maximum="{Binding MaxTileSize}" Increment="64" FormatString="0"/>
-                    </Grid>
+                    <controls:LabeledField Label="{Binding TileSizeLabel}" IsVisible="{Binding UseTiles}">
+                        <NumericUpDown Value="{Binding TileSize}" Minimum="{Binding MinTileSize}" Maximum="{Binding MaxTileSize}" Increment="64" FormatString="0"/>
+                    </controls:LabeledField>
 
                     <ItemsControl ItemsSource="{Binding Problems}" IsVisible="{Binding HasProblems}">
                         <ItemsControl.ItemTemplate>
