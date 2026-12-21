@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Cubiomes_Viewer.Controls.Map;
 using Cubiomes_Viewer.Data;
 using Cubiomes_Viewer.Extensions;
+using Cubiomes_Viewer.Engine.Data.Settings;
 using Cubiomes_Viewer.Engine.Extensions;
 using Cubiomes_Viewer.Engine.Service.SearchServ;
 using Cubiomes_Viewer.Engine.Service.SettingsServ;
@@ -56,6 +57,7 @@ public sealed partial class App : Application
         var services = new ServiceCollection();
         ConfigureServices(services);
         Services = services.BuildServiceProvider();
+        Services.GetRequiredService<IDensityService>().Apply(AppearanceSettings.DefaultDensity);
 
         SetupGlobalExceptionHandlers();
 

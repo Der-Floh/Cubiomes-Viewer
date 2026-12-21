@@ -16,7 +16,7 @@ The preview canvas shows the target design as an interactive mock-up, next to th
 |---|---|---|
 | 1 | Library | **Material3.Avalonia** (greepar), 0.2.0-preview.1 |
 | 2 | Colours | The M3 default scheme (tonal spot) generated from the Cubiomes green `#2f8f5b` |
-| 3 | Density | Roomy (the M3 default sizes) by default; Compact as a setting |
+| 3 | Density | Compact by default, Roomy (the M3 default sizes) as a setting; Roomy was the default until the first test builds |
 | 4 | Map controls | Floating on the map |
 | 5 | Settings | Switches for on/off settings; lists keep check boxes |
 | 6 | Font | The library's default |
@@ -123,8 +123,8 @@ Libraries not chosen:
 
 | Setting | Fields | Buttons | List and menu rows |
 |---|---|---|---|
-| Roomy (default, the library's sizes) | 56 px | 40 px | 48 px |
-| Compact | 40 px | 32–36 px | 36 px |
+| Roomy (the library's sizes) | 56 px | 40 px | 48 px |
+| Compact (default) | 40 px | 32–36 px | 36 px |
 
 - Compact is a new setting under Settings › Appearance, next to Theme and Interface size.
 - It is separate from Interface size, which scales everything.

@@ -88,7 +88,7 @@ cubiomes-viewer-cli --session search.json --out seeds.txt
 
 ### Settings
 
-- **Appearance**: theme, density (roomy, or compact for more on screen) and interface size.
+- **Appearance**: theme, density (compact, or roomy for larger controls) and interface size.
 - **Map**: smooth motion, relief shading of the biome map, what chests hold (off at first), tile cache, grid spacing, marker size, and how far out each structure type is marked.
 - **World generation**: the experimental versions (Beta 1.7, Beta 1.8 and 1.0), the terrain estimate that leaves out some structures on low land from 1.18 on, and replaced structure salts, as servers and data packs use them.
 - **Start**: open the last world and search, and keep the desktop window's size and position.

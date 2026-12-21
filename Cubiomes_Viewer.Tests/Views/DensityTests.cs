@@ -32,34 +32,37 @@ public sealed class DensityTests : IDisposable
 
     public void Dispose()
     {
-        _services.GetRequiredService<IDensityService>().Apply(UiDensity.Roomy);
+        _services.GetRequiredService<IDensityService>().Apply(AppearanceSettings.DefaultDensity);
         _window.Close();
         _services.Dispose();
     }
 
     [AvaloniaFact]
-    public void Compact_Chosen_LowersFieldsAndButtonsAndIsStored()
+    public void Default_IsCompact()
     {
-        var roomy = (Field: _field.Bounds.Height, Button: _button.Bounds.Height);
-
-        Choose(UiDensity.Compact);
-        var compact = (Field: _field.Bounds.Height, Button: _button.Bounds.Height);
-
-        Assert.Equal((CompactFieldHeight, CompactButtonHeight), compact);
-        Assert.True(roomy.Field > compact.Field && roomy.Button > compact.Button, $"The roomy sizes {roomy} are not larger.");
-        Assert.Equal(UiDensity.Compact, _services.GetRequiredService<ISettingsService>().Current.Appearance.Density);
+        Assert.Equal(UiDensity.Compact, _settings.SelectedDensity?.Value);
+        Assert.Equal((CompactFieldHeight, CompactButtonHeight), (_field.Bounds.Height, _button.Bounds.Height));
     }
 
     [AvaloniaFact]
-    public void Roomy_ChosenAgain_BringsBackTheFullSizes()
+    public void Roomy_Chosen_RaisesFieldsAndButtonsAndIsStored()
     {
-        var roomy = (Field: _field.Bounds.Height, Button: _button.Bounds.Height);
-        Choose(UiDensity.Compact);
-
         Choose(UiDensity.Roomy);
 
-        Assert.Equal(roomy, (_field.Bounds.Height, _button.Bounds.Height));
+        Assert.True(_field.Bounds.Height > CompactFieldHeight && _button.Bounds.Height > CompactButtonHeight,
+            $"The roomy sizes {(_field.Bounds.Height, _button.Bounds.Height)} are not larger.");
         Assert.Equal(UiDensity.Roomy, _services.GetRequiredService<ISettingsService>().Current.Appearance.Density);
+    }
+
+    [AvaloniaFact]
+    public void Compact_ChosenAgain_BringsBackTheCompactSizes()
+    {
+        Choose(UiDensity.Roomy);
+
+        Choose(UiDensity.Compact);
+
+        Assert.Equal((CompactFieldHeight, CompactButtonHeight), (_field.Bounds.Height, _button.Bounds.Height));
+        Assert.Equal(UiDensity.Compact, _services.GetRequiredService<ISettingsService>().Current.Appearance.Density);
     }
 
     private void Choose(UiDensity density)

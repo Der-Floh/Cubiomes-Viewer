@@ -159,6 +159,8 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private readonly IVersionCatalog _versionCatalog;
     private bool _isShowingSettings;
 
+    private ComboChoice<UiDensity> DefaultDensity => Densities.First(choice => choice.Value == AppearanceSettings.DefaultDensity);
+
     public SettingsViewModel(MapViewModel map, SearchSetupViewModel searchSetup, WorldSettingsViewModel world, UpdateViewModel updates, SelfTestViewModel selfTest,
         ISettingsService settingsService, IThemeService themeService, IDensityService densityService, IUiZoomService uiZoomService, IMapTileService tileService, IStructureCatalog structureCatalog,
         IStructureFinder structureFinder, IVersionCatalog versionCatalog, IWindowService windowService)
@@ -180,7 +182,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         ShowWithoutStoring(() =>
         {
             SelectedTheme = Themes[0];
-            SelectedDensity = Densities[0];
+            SelectedDensity = DefaultDensity;
             SelectedUiZoom = UiZooms[0];
             SelectedGridMultiplier = GridMultipliers[0];
             SelectedMarkerSize = MarkerSizes[1];
@@ -199,7 +201,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         ShowWithoutStoring(() =>
         {
             SelectedTheme = Themes.FirstOrDefault(choice => choice.Value == settings.Appearance.Theme) ?? Themes[0];
-            SelectedDensity = Densities.FirstOrDefault(choice => choice.Value == settings.Appearance.Density) ?? Densities[0];
+            SelectedDensity = Densities.FirstOrDefault(choice => choice.Value == settings.Appearance.Density) ?? DefaultDensity;
             SelectedUiZoom = UiZooms.FirstOrDefault(choice => choice.Value == settings.Appearance.UiZoom) ?? UiZooms[0];
             SmoothMotion = settings.Map.SmoothMotion;
             BiomeRelief = settings.Map.BiomeRelief;
@@ -219,7 +221,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
 
     partial void OnSelectedThemeChanged(ComboChoice<AppTheme>? value) => Store(settings => settings.Appearance.Theme = value?.Value ?? AppTheme.System);
 
-    partial void OnSelectedDensityChanged(ComboChoice<UiDensity>? value) => Store(settings => settings.Appearance.Density = value?.Value ?? UiDensity.Roomy);
+    partial void OnSelectedDensityChanged(ComboChoice<UiDensity>? value) => Store(settings => settings.Appearance.Density = value?.Value ?? AppearanceSettings.DefaultDensity);
 
     partial void OnSelectedUiZoomChanged(ComboChoice<int>? value) => Store(settings => settings.Appearance.UiZoom = value?.Value ?? AppearanceSettings.DefaultUiZoom);
 
@@ -297,7 +299,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     {
         var settings = _settingsService.Current;
         _themeService.Apply(SelectedTheme?.Value ?? AppTheme.System);
-        _densityService.Apply(SelectedDensity?.Value ?? UiDensity.Roomy);
+        _densityService.Apply(SelectedDensity?.Value ?? AppearanceSettings.DefaultDensity);
         _uiZoomService.Apply(SelectedUiZoom?.Value ?? AppearanceSettings.DefaultUiZoom);
         _map.SmoothMotion = settings.Map.SmoothMotion;
         _map.BiomeRelief = settings.Map.BiomeRelief;
