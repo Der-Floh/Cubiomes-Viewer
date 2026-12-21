@@ -19,6 +19,10 @@ namespace Cubiomes_Viewer.Tests.Views;
 /// <summary>The single map view moving between the main window and a window of its own, as on the desktop.</summary>
 public sealed class MainContainerTests : IDisposable
 {
+    private const double CaptionSpaceOnScreen = 146;
+    private const int PhoneWidth = 412;
+    private const int PhoneHeight = 860;
+
     private readonly ServiceProvider _services;
     private readonly MainViewModel _main;
     private readonly MapHostView _map;
@@ -140,6 +144,86 @@ public sealed class MainContainerTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void MapControls_FloatOnTheMapAndMoveWithItIntoItsWindow()
+    {
+        var controls = _map.GetVisualDescendants().OfType<MapControlsView>().Single();
+        var worldBar = _window.GetVisualDescendants().OfType<WorldBarView>().Single();
+        var inMainWindow = TopLevel.GetTopLevel(controls);
+
+        _main.ToggleMapWindowCommand.Execute(null);
+        HeadlessInput.Render();
+
+        Assert.Same(_window, inMainWindow);
+        Assert.IsType<MapWindow>(TopLevel.GetTopLevel(controls));
+        Assert.DoesNotContain(worldBar.GetVisualDescendants().OfType<Button>(), button => button.Command == _main.Map.ZoomInCommand);
+    }
+
+    [AvaloniaFact]
+    public void MainWindow_DrawsItsOwnTitleBarOnlyOnWindows()
+        => Assert.Equal(OperatingSystem.IsWindows(), _services.GetRequiredService<MainWindow>().ExtendClientAreaToDecorationsHint);
+
+    [AvaloniaFact]
+    public void CaptionSpace_AtALargerInterfaceSize_KeepsTheWidthTheCaptionButtonsTakeOnScreen()
+    {
+        _window.Classes.Add(MainWindow.TitleBarClass);
+        _services.GetRequiredService<IUiZoomService>().Apply(150);
+        HeadlessInput.Render();
+
+        var space = _window.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("caption-space") && border.IsEffectivelyVisible);
+
+        Assert.Equal(CaptionSpaceOnScreen, space.Bounds.Width * 1.5, tolerance: 1);
+    }
+
+    [AvaloniaFact]
+    public void CaptionButtons_WorldBarOnOneRow_TakeItsHeight()
+    {
+        DrawTitleBar();
+
+        var groups = WorldBarGroups();
+
+        Assert.Single(groups.Select(group => group.Top).Distinct());
+        Assert.Equal(VisibleWorldBar().Bounds.Height, _window.ExtendClientAreaTitleBarHeightHint, tolerance: 1);
+    }
+
+    [AvaloniaFact]
+    public void CaptionButtons_WorldBarWrappedAtALargerInterfaceSize_CoverItsFirstRowOnly()
+    {
+        _services.GetRequiredService<IUiZoomService>().Apply(150);
+        DrawTitleBar();
+
+        var groups = WorldBarGroups();
+        var firstRowTop = groups.Min(group => group.Top);
+        var firstRowBottom = groups.Where(group => group.Top == firstRowTop).Max(group => group.Bottom);
+        var secondRowTop = groups.Where(group => group.Top > firstRowTop).Min(group => group.Top);
+
+        Assert.InRange(_window.ExtendClientAreaTitleBarHeightHint, firstRowBottom, secondRowTop);
+    }
+
+    [AvaloniaFact]
+    public void CaptionButtons_UnderTheSystemTitleBar_KeepTheirOwnHeight()
+    {
+        HeadlessInput.Render();
+
+        Assert.Equal(-1, _window.ExtendClientAreaTitleBarHeightHint);
+    }
+
+    [AvaloniaFact]
+    public void MapControls_OnAPhone_StayAboveTheOpenPanel()
+    {
+        (_window.Width, _window.Height) = (PhoneWidth, PhoneHeight);
+        _main.SelectedPanelIndex = 0;
+        HeadlessInput.Render();
+
+        var controls = _map.GetVisualDescendants().OfType<MapControlsView>().Single();
+        var sheet = _window.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("sheet"));
+        var controlsBottom = controls.TranslatePoint(new Point(0, controls.Bounds.Height), _window)!.Value.Y;
+        var sheetTop = sheet.TranslatePoint(new Point(0, 0), _window)!.Value.Y;
+
+        Assert.True(sheet.IsEffectivelyVisible, "The panel did not open as a sheet.");
+        Assert.True(controlsBottom <= sheetTop, $"The map controls reach down to {controlsBottom}, under the sheet from {sheetTop}.");
+    }
+
+    [AvaloniaFact]
     public void Undocked_TheMapWindowShowsTheStatusStripOfTheMainWindow()
     {
         _main.ToggleMapWindowCommand.Execute(null);
@@ -177,6 +261,20 @@ public sealed class MainContainerTests : IDisposable
 
         Assert.False(mapWindow.IsVisible);
     }
+
+    private void DrawTitleBar()
+    {
+        _window.ExtendClientAreaToDecorationsHint = true;
+        _window.Classes.Add(MainWindow.TitleBarClass);
+        HeadlessInput.Render();
+    }
+
+    private WorldBarView VisibleWorldBar() => _window.GetVisualDescendants().OfType<WorldBarView>().Single(view => view.IsEffectivelyVisible);
+
+    /// <summary>The top and bottom of each group of fields in the visible world bar, in the window.</summary>
+    private List<(double Top, double Bottom)> WorldBarGroups()
+        => [.. VisibleWorldBar().GetVisualDescendants().OfType<WrapPanel>().Where(panel => panel.Classes.Contains("toolbar-group"))
+            .Select(group => (group.TranslatePoint(default, _window)!.Value.Y, group.TranslatePoint(new Point(0, group.Bounds.Height), _window)!.Value.Y))];
 
     private sealed class DesktopWindows : IWindowService
     {

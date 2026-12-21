@@ -27,17 +27,10 @@ public sealed partial class WorldBarViewModel : ViewModelBase
     public string RandomSeedLabel { get; } = "Random seed";
     public string RecentSeedsLabel { get; } = "Recent";
     public string LargeBiomesLabel { get; } = "Large biomes";
-    public string SampleHeightLabel { get; } = "Y";
-    public string GoToLabel { get; } = "Go to coordinates";
-    public string GoToXLabel { get; } = "X";
-    public string GoToZLabel { get; } = "Z";
-    public string GoLabel { get; } = "Go";
-    public string OriginLabel { get; } = "Go to origin";
-    public string PlacePinLabel { get; } = "Place a pin: click the map where it goes";
-    public string ZoomInLabel { get; } = "Zoom in";
-    public string ZoomOutLabel { get; } = "Zoom out";
-    public string BackLabel { get; } = "Back to where the map was before the last jump (Alt+Left)";
-    public string ForwardLabel { get; } = "Forward again (Alt+Right)";
+    public string SeedLabel { get; } = "Seed";
+    public string VersionLabel { get; } = "Version";
+    public string DimensionLabel { get; } = "Dimension";
+    public string SampleHeightLabel { get; } = "Height (Y)";
     public decimal MinSampleHeight { get; } = Constants.MinSampleHeight;
     public decimal MaxSampleHeight { get; } = Constants.MaxSampleHeight;
 
@@ -64,11 +57,7 @@ public sealed partial class WorldBarViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool HasRecentSeeds { get; set; }
 
-    [ObservableProperty]
-    public partial decimal? GoToX { get; set; } = 0;
 
-    [ObservableProperty]
-    public partial decimal? GoToZ { get; set; } = 0;
 
     /// <summary>Whether the versions the generator supports less completely are offered too; the open world's version always is.</summary>
     [ObservableProperty]
@@ -162,9 +151,6 @@ public sealed partial class WorldBarViewModel : ViewModelBase
 
     [RelayCommand]
     public void RandomSeed() => OpenSeed(_seedParser.Parse(null));
-
-    [RelayCommand]
-    public void GoTo() => Map.GoTo((double)(GoToX ?? 0), (double)(GoToZ ?? 0));
 
     private void OpenRecentSeed(long seed) => OpenSeed(new SeedParseResult(seed, SeedKind.Numeric));
 

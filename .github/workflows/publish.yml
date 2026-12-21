@@ -334,7 +334,7 @@ jobs:
           path: artifacts
           merge-multiple: true
 
-      # The app only compares its version with the newest release, so vpk's update feed (the full packages and the releases, RELEASES and assets files) stays out.
+      # Windows installs update themselves from the Portable zip, so vpk's update feed (the full packages and the releases, RELEASES and assets files) stays out.
       - name: Upload to release
         uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1
         with:

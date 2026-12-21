@@ -31,6 +31,7 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
     public string TypesLabel { get; } = "Structures";
     public string DescribeLabel { get; } = "With their details";
     public string QuadsLabel { get; } = "Also list quads of";
+    public string QuadTypeLabel { get; } = "Structure";
     public string QuadQualityLabel { get; } = "At least as close as";
 
     [ObservableProperty]

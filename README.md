@@ -15,7 +15,7 @@ A cross-platform Minecraft Java Edition seed finder and biome map viewer, built 
 - **Analysis** of the biomes, structures and locations the map shows, for one seed or up to 1,000 found seeds.
 - **Export** of any layer as PNG images of any size, whole or cut into tiles.
 - **Map tools**: pins, distance measurements, links to a spot, find nearest structure or biome, and the matching portal spot in the other dimension.
-- **Desktop, Android and web**: Windows, Linux, macOS, Android phones and the browser; the desktop and Android apps tell you when a newer version is out.
+- **Desktop, Android and web**: Windows, Linux, macOS, Android phones and the browser; the desktop and Android apps tell you when a newer version is out, and a Windows install updates itself.
 
 ### Map
 
@@ -88,12 +88,12 @@ cubiomes-viewer-cli --session search.json --out seeds.txt
 
 ### Settings
 
-- **Appearance**: theme and interface size.
+- **Appearance**: theme, density (compact, or roomy for larger controls) and interface size.
 - **Map**: smooth motion, relief shading of the biome map, what chests hold (off at first), tile cache, grid spacing, marker size, and how far out each structure type is marked.
 - **World generation**: the experimental versions (Beta 1.7, Beta 1.8 and 1.0), the terrain estimate that leaves out some structures on low land from 1.18 on, and replaced structure salts, as servers and data packs use them.
 - **Start**: open the last world and search, and keep the desktop window's size and position.
 - **Export**: the separator of CSV files.
-- **Updates** (desktop and Android): the installed version, a check on request, and whether the app tells you about new versions at start.
+- **Updates** (desktop and Android): the installed version, a check on request, whether the app tells you about new versions at start and, in a Windows install, whether it installs them by itself.
 - **Diagnostics**: Run self-test checks the generator against reference values and measures tile throughput, about 180–200 tiles/s on 16 desktop threads and 75–105 on 6 Web Workers.
 
 ## Download
@@ -111,7 +111,7 @@ cubiomes-viewer-cli --session search.json --out seeds.txt
 
 Nothing to install: [open the web version](https://der-floh.github.io/Cubiomes-Viewer).
 
-- Updates: at start the desktop and Android apps look for a newer release on GitHub. When there is one, a notice opens its page, goes away, or stops showing up until Settings → Updates turns it on again. To update, download and install the new version from the table above; your settings and searches stay.
+- Updates: at start the desktop and Android apps look for a newer release on GitHub. On Windows, a copy installed with Setup.exe downloads it in the background and installs it when you close the app, or at once with Restart now; Settings → Updates turns that off. Any other copy shows a notice that opens the release's page, goes away, or stops showing up until Settings → Updates turns it on again; download and install the new version from the table above. Your settings and searches stay.
 - macOS: the app is not signed, so macOS blocks the first start until it is allowed in System Settings → Privacy & Security → Open Anyway.
 - Linux: make the AppImage executable before the first start (`chmod +x CubiomesViewer-linux-x64.AppImage`).
 - Android: open the downloaded APK and, when Android asks, allow the browser or file manager to install apps. A newer APK installs over the old one.

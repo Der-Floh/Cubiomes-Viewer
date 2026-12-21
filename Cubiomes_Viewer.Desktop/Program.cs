@@ -5,6 +5,7 @@ using Cubiomes_Viewer.Service.UpdateServ;
 using Microsoft.Extensions.DependencyInjection;
 
 using Velopack;
+using Velopack.Locators;
 
 namespace Cubiomes_Viewer.Desktop;
 
@@ -17,8 +18,18 @@ internal sealed class Program
     public static void Main(string[] args)
     {
         VelopackApp.Build().Run();
-        App.ConfigurePlatformServices = services => services.AddSingleton<IUpdateService, GitHubUpdateService>();
+        App.ConfigurePlatformServices = ConfigurePlatformServices;
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    private static void ConfigurePlatformServices(IServiceCollection services)
+    {
+        services.AddSingleton<IUpdateService, GitHubUpdateService>();
+        if (OperatingSystem.IsWindows() && VelopackLocator.IsCurrentSet && VelopackLocator.Current.CurrentlyInstalledVersion is not null)
+        {
+            services.AddSingleton(VelopackLocator.Current);
+            services.AddSingleton<IAppInstallation, VelopackAppInstallation>();
+        }
     }
 
     // Avalonia configuration, don't remove; also used by visual designer.

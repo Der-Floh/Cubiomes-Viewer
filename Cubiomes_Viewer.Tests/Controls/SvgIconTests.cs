@@ -11,6 +11,8 @@ using Avalonia.Threading;
 using Cubiomes_Viewer.Controls;
 using Cubiomes_Viewer.Engine.Data.Colors;
 
+using Material3.Avalonia.Controls;
+
 namespace Cubiomes_Viewer.Tests.Controls;
 
 public sealed class SvgIconTests
@@ -96,7 +98,7 @@ public sealed class SvgIconTests
     {
         var layers = new SvgIcon { Source = new SvgIconSource { Outlined = "/Assets/Icons/layers.svg", Filled = "/Assets/Icons/layers_filled.svg" } };
         var settings = new SvgIcon { Source = new SvgIconSource { Outlined = "/Assets/Icons/settings.svg", Filled = "/Assets/Icons/settings_filled.svg" } };
-        var rail = new ListBox { Classes = { "rail" }, Items = { new ListBoxItem { Content = layers }, new ListBoxItem { Content = settings } } };
+        var rail = new NavigationRail { Items = { new NavigationRailItem { Icon = layers }, new NavigationRailItem { Icon = settings } } };
         var window = new Window { Content = rail };
         window.Show();
         try

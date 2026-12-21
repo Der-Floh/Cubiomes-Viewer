@@ -13,7 +13,7 @@ namespace Cubiomes_Viewer.Tests.Views;
 public sealed class WorldBarViewTests : IDisposable
 {
     private const int BarWidth = 1200;
-    private const int BarHeight = 120;
+    private const int BarHeight = 400;
 
     private readonly ServiceProvider _services = TestServices.Create();
     private readonly WorldBarViewModel _worldBar;
@@ -53,6 +53,15 @@ public sealed class WorldBarViewTests : IDisposable
         Assert.Equal(_worldBar.RecentSeedsLabel, recent.Content);
         Assert.False(isOpen);
         Assert.Equal(["1", "2"], reopened);
+    }
+
+    [AvaloniaFact]
+    public void Groups_AtTheDesktopWidth_FitOnOneRow()
+    {
+        var groups = _window.GetVisualDescendants().OfType<WrapPanel>().Where(panel => panel.Classes.Contains("toolbar-group")).ToList();
+
+        Assert.Equal(3, groups.Count);
+        Assert.Single(groups.Select(group => group.Bounds.Y).Distinct());
     }
 
     [AvaloniaFact]

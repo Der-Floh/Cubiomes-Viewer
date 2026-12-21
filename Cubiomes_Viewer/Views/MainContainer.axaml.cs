@@ -22,6 +22,9 @@ namespace Cubiomes_Viewer.Views;
 /// </summary>
 public sealed partial class MainContainer : UserControl
 {
+    private const string WebClass = "web";
+    private const string CaptionSpaceKey = "CaptionSpace";
+
     /// <summary>How long after starting the panels wait to be prepared, so that the start and the first map tiles come first.</summary>
     private static readonly TimeSpan _panelPreparationDelay = TimeSpan.FromSeconds(2);
 
@@ -58,6 +61,7 @@ public sealed partial class MainContainer : UserControl
         _mobileShell.IsVisible = false;
         ShellHost.Children.Insert(0, _desktopShell);
         ShellHost.Children.Insert(1, _mobileShell);
+        Classes.Set(WebClass, OperatingSystem.IsBrowser());
     }
 
     private Panel ShellMapSlot => _isCompact == true ? _mobileShell.MapHost : _desktopShell.MapHost;
@@ -156,6 +160,14 @@ public sealed partial class MainContainer : UserControl
     {
         Zoom.LayoutTransform = new ScaleTransform(_uiZoom.Scale, _uiZoom.Scale);
         _mapWindow?.ShowZoom(_uiZoom.Scale);
+        KeepCaptionSpaceUnscaled();
+    }
+
+    /// <summary>The window draws its caption buttons at their own size, so the room the world bar leaves them shrinks as the interface grows.</summary>
+    private void KeepCaptionSpaceUnscaled()
+    {
+        if (Application.Current?.TryGetResource(CaptionSpaceKey, null, out var space) == true && space is double width)
+            Resources[CaptionSpaceKey] = width / _uiZoom.Scale;
     }
 
     private void UserControl_SizeChanged(object? sender, SizeChangedEventArgs e)

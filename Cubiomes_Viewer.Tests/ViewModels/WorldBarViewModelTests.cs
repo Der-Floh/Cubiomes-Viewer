@@ -145,17 +145,6 @@ public sealed class WorldBarViewModelTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void GoTo_Coordinates_MovesTheMapCentreAndKeepsTheZoom()
-    {
-        _viewModel.GoToX = 1234;
-        _viewModel.GoToZ = -5678;
-
-        _viewModel.GoToCommand.Execute(null);
-
-        Assert.Equal(new MapCamera(1234, -5678, MapCamera.DefaultBlocksPerPixel), _viewModel.Map.Camera);
-    }
-
-    [AvaloniaFact]
     public void ApplySeed_Link_OpensItsViewAndRemembersTheSeed()
     {
         _viewModel.SeedText = $"{RecordingAppAddressService.TestLinkBase}?seed=262&dimension=end&x=40&z=-8";

@@ -39,7 +39,7 @@ public sealed class SettingsViewModelTests : IDisposable
         using var services = TestServices.Create();
         var stored = new AppSettings
         {
-            Appearance = { Theme = AppTheme.Dark, UiZoom = 150 },
+            Appearance = { Theme = AppTheme.Dark, Density = UiDensity.Compact, UiZoom = 150 },
             Map = { GridMultiplier = 10, MarkerSize = MarkerSize.Large, ColorMap = "Mine" },
             Export = { CsvSeparator = CsvSeparator.Semicolon },
         };
@@ -51,7 +51,7 @@ public sealed class SettingsViewModelTests : IDisposable
         _ = services.GetRequiredService<BiomeColorsViewModel>();
 
         var current = settingsService.Current;
-        Assert.Equal((AppTheme.Dark, 150), (current.Appearance.Theme, current.Appearance.UiZoom));
+        Assert.Equal((AppTheme.Dark, UiDensity.Compact, 150), (current.Appearance.Theme, current.Appearance.Density, current.Appearance.UiZoom));
         Assert.Equal((10, MarkerSize.Large, "Mine"), (current.Map.GridMultiplier, current.Map.MarkerSize, current.Map.ColorMap));
         Assert.Equal(CsvSeparator.Semicolon, current.Export.CsvSeparator);
     }

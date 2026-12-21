@@ -9,7 +9,7 @@
              x:DataType="vm:SelfTestViewModel">
 
     <StackPanel Classes="form">
-        <Button Content="{Binding RunLabel}" Command="{Binding RunCommand}"/>
+        <Button Classes="outlined" Content="{Binding RunLabel}" Command="{Binding RunCommand}"/>
         <TextBlock Classes="damp" Text="{Binding RunningLabel}" IsVisible="{Binding IsRunning}"/>
         <TextBlock Classes="success" Classes.error="{Binding HasFailures}" Text="{Binding Summary}" IsVisible="{Binding !IsRunning}" TextWrapping="Wrap"/>
         <TextBlock Classes="damp" Text="{Binding BenchmarkText}" IsVisible="{Binding !IsRunning}" TextWrapping="Wrap"/>

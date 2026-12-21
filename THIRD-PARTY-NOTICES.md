@@ -65,7 +65,7 @@ The full text of the Apache License 2.0 is printed at the end.
 
 ## Inter
 
-The Inter typeface, embedded in `Avalonia.Fonts.Inter`, is the font of the app. https://github.com/rsms/inter
+The Inter typeface, embedded in `Avalonia.Fonts.Inter`, is the font of the app where the system has none of the fonts of the Material theme, as in the web version. https://github.com/rsms/inter
 
 ```text
 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
@@ -84,10 +84,32 @@ The .NET runtime and libraries: the desktop builds and the command-line search c
 
 ## Avalonia
 
-The UI framework: `Avalonia`, `Avalonia.Android`, `Avalonia.Browser`, `Avalonia.BuildServices`, `Avalonia.Controls.ColorPicker`, `Avalonia.Desktop`, `Avalonia.Fonts.Inter`, `Avalonia.FreeDesktop`, `Avalonia.FreeDesktop.AtSpi`, `Avalonia.HarfBuzz`, `Avalonia.Native`, `Avalonia.Remote.Protocol`, `Avalonia.Skia`, `Avalonia.Themes.Fluent`, `Avalonia.Win32` and `Avalonia.X11`. https://avaloniaui.net
+The UI framework: `Avalonia`, `Avalonia.Android`, `Avalonia.Browser`, `Avalonia.BuildServices`, `Avalonia.Controls.ColorPicker`, `Avalonia.Desktop`, `Avalonia.Fonts.Inter`, `Avalonia.FreeDesktop`, `Avalonia.FreeDesktop.AtSpi`, `Avalonia.HarfBuzz`, `Avalonia.Native`, `Avalonia.Remote.Protocol`, `Avalonia.Skia`, `Avalonia.Win32` and `Avalonia.X11`. https://avaloniaui.net
 
 - Licence: MIT. Copyright 2013-2026 © The AvaloniaUI Project.
 - With it: `MicroCom.Runtime` (MIT, Copyright 2021 © Nikita Tsukanov, https://github.com/kekekeks/MicroCom) and, on Linux, `Tmds.DBus.Protocol` (MIT, Copyright Tom Deseyn, https://github.com/tmds/Tmds.DBus).
+
+## Material3.Avalonia
+
+The Material 3 theme and controls of the app. https://github.com/greepar/Material3.Avalonia
+
+- Licence: Apache License 2.0. Copyright 2026 greepar.
+- Its notice:
+
+```text
+Material3.Avalonia
+Copyright 2026 greepar
+
+Some public component APIs were modeled after m3fx
+(https://github.com/Glavo/m3fx), Copyright Glavo, licensed under Apache-2.0.
+Material3.Avalonia contains an independent Avalonia implementation; relevant
+source files retain explicit attribution comments.
+
+Material Symbols Rounded 400 path data is derived from Google's 24dp icon data,
+distributed by @iconify-json/material-symbols version 1.2.87 under Apache-2.0.
+Source: https://github.com/google/material-design-icons
+Distribution: https://icon-sets.iconify.design/material-symbols/
+```
 
 ## ANGLE
 

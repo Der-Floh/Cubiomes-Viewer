@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:controls="using:Cubiomes_Viewer.Controls"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Cubiomes_Viewer.ViewModels"
              xmlns:views="using:Cubiomes_Viewer.Views"
@@ -22,10 +23,10 @@
             <StackPanel>
                 <Grid ColumnDefinitions="*,Auto">
                     <ContentControl Content="{Binding Toggle}"/>
-                    <ToggleButton Grid.Column="1" Classes="filter" Classes.filtered="{Binding IsFiltered}" IsChecked="{Binding IsExpanded}"
+                    <m3c:IconToggleButton Grid.Column="1" Classes="filter" Classes.filtered="{Binding IsFiltered}" IsChecked="{Binding IsExpanded}"
                                   IsVisible="{Binding HasFeatures}" ToolTip.Tip="{Binding FilterTip}">
                         <controls:SvgIcon Source="{StaticResource FilterIcon}"/>
-                    </ToggleButton>
+                    </m3c:IconToggleButton>
                 </Grid>
                 <Border Classes="feature-filter" IsVisible="{Binding IsExpanded}">
                     <StackPanel Classes="form">
@@ -37,7 +38,7 @@
                                         <ItemsControl Classes="feature-options" ItemsSource="{Binding Options}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:StructureFeatureOptionViewModel">
-                                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}"/>
+                                                    <m3c:FilterChip Content="{Binding Name}" IsChecked="{Binding IsChecked}"/>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
@@ -46,7 +47,7 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                         <WrapPanel Classes="card-actions" IsVisible="{Binding IsFiltered}">
-                            <Button Content="{Binding ShowAllOptionsLabel}" Command="{Binding ShowAllOptionsCommand}"/>
+                            <Button Classes="text" Content="{Binding ShowAllOptionsLabel}" Command="{Binding ShowAllOptionsCommand}"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
@@ -72,16 +73,17 @@
                 <StackPanel Classes="form" DataContext="{Binding BiomeColors}" x:DataType="vm:BiomeColorsViewModel">
                     <ComboBox Classes="fill" ItemsSource="{Binding MapChoices}" SelectedItem="{Binding SelectedMap}" IsEnabled="{Binding !IsEditing}"/>
                     <WrapPanel Classes="card-actions" IsVisible="{Binding !IsEditing}">
-                        <Button Content="{Binding NewLabel}" Command="{Binding NewCommand}"/>
-                        <Button Content="{Binding EditLabel}" Command="{Binding EditCommand}"/>
-                        <Button Content="{Binding ImportLabel}" Command="{Binding ImportCommand}"/>
-                        <Button Content="{Binding ExportLabel}" Command="{Binding ExportCommand}"/>
-                        <Button Content="{Binding DeleteLabel}" Command="{Binding DeleteCommand}"/>
+                        <Button Classes="outlined" Content="{Binding NewLabel}" Command="{Binding NewCommand}"/>
+                        <Button Classes="outlined" Content="{Binding EditLabel}" Command="{Binding EditCommand}"/>
+                        <Button Classes="outlined" Content="{Binding ImportLabel}" Command="{Binding ImportCommand}"/>
+                        <Button Classes="outlined" Content="{Binding ExportLabel}" Command="{Binding ExportCommand}"/>
+                        <Button Classes="outlined" Content="{Binding DeleteLabel}" Command="{Binding DeleteCommand}"/>
                     </WrapPanel>
                     <Border Classes="condition" IsVisible="{Binding IsEditing}">
                         <StackPanel Classes="form">
-                            <TextBlock Classes="field-label" Text="{Binding NameLabel}"/>
-                            <TextBox Text="{Binding EditName}"/>
+                            <controls:LabeledField Label="{Binding NameLabel}">
+                                <TextBox Text="{Binding EditName}"/>
+                            </controls:LabeledField>
                             <TextBlock Classes="damp" Text="{Binding EditHint}" TextWrapping="Wrap"/>
                             <TextBox Text="{Binding Filter}" PlaceholderText="{Binding FilterPlaceholder}"/>
                             <Border Classes="choice-list colors">
@@ -92,7 +94,7 @@
                                                 <Grid Classes="pair" ColumnDefinitions="Auto,*,Auto">
                                                     <ColorPicker Classes="swatch" Color="{Binding Color}"/>
                                                     <TextBlock Grid.Column="1" Classes="color-name" Text="{Binding Name}"/>
-                                                    <Button Grid.Column="2" Classes="compact" Content="{Binding DefaultLabel}" Command="{Binding UseDefaultCommand}" IsVisible="{Binding IsChanged}"/>
+                                                    <Button Grid.Column="2" Classes="compact text" Content="{Binding DefaultLabel}" Command="{Binding UseDefaultCommand}" IsVisible="{Binding IsChanged}"/>
                                                 </Grid>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -100,12 +102,12 @@
                                 </ScrollViewer>
                             </Border>
                             <WrapPanel Classes="card-actions">
-                                <Button Content="{Binding AllDefaultLabel}" Command="{Binding UseAllDefaultCommand}"/>
-                                <Button Content="{Binding AllDimmedLabel}" Command="{Binding UseAllDimmedCommand}"/>
+                                <Button Classes="outlined" Content="{Binding AllDefaultLabel}" Command="{Binding UseAllDefaultCommand}"/>
+                                <Button Classes="outlined" Content="{Binding AllDimmedLabel}" Command="{Binding UseAllDimmedCommand}"/>
                             </WrapPanel>
                             <WrapPanel Classes="card-actions">
                                 <Button Classes="accent" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}"/>
-                                <Button Content="{Binding CancelLabel}" Command="{Binding CancelCommand}"/>
+                                <Button Classes="outlined" Content="{Binding CancelLabel}" Command="{Binding CancelCommand}"/>
                             </WrapPanel>
                         </StackPanel>
                     </Border>
@@ -145,8 +147,8 @@
             <Separator Classes="section"/>
             <Grid ColumnDefinitions="*,Auto,Auto">
                 <TextBlock Classes="section" Text="{Binding StructuresLabel}"/>
-                <Button Grid.Column="1" Classes="compact" Content="{Binding ShowAllLabel}" Command="{Binding ShowAllStructuresCommand}" IsVisible="{Binding HasStructures}"/>
-                <Button Grid.Column="2" Classes="compact" Content="{Binding HideAllLabel}" Command="{Binding HideAllStructuresCommand}" IsVisible="{Binding HasStructures}"/>
+                <Button Grid.Column="1" Classes="compact text" Content="{Binding ShowAllLabel}" Command="{Binding ShowAllStructuresCommand}" IsVisible="{Binding HasStructures}"/>
+                <Button Grid.Column="2" Classes="compact text" Content="{Binding HideAllLabel}" Command="{Binding HideAllStructuresCommand}" IsVisible="{Binding HasStructures}"/>
             </Grid>
             <controls:InfoHint Text="{Binding ZoomHintDetails}" IsVisible="{Binding HasStructures}">
                 <TextBlock Classes="damp" Text="{Binding ZoomHint}" TextWrapping="Wrap"/>

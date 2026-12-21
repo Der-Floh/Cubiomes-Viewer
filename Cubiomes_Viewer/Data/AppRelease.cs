@@ -7,4 +7,7 @@ public sealed record AppRelease
 
     /// <summary>The page of the release, which offers its downloads.</summary>
     public required Uri PageUrl { get; init; }
+
+    /// <summary>The files of the release.</summary>
+    public IReadOnlyList<ReleaseAsset> Assets { get; init; } = [];
 }

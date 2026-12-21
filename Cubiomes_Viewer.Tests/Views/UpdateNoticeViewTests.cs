@@ -34,6 +34,17 @@ public sealed class UpdateNoticeViewTests : IDisposable
         => Assert.Contains(_window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Cubiomes Viewer 5.2.0 is out; you have 5.1.0.");
 
     [AvaloniaFact]
+    public void Buttons_Shown_DrawTheirLabelsInTheirOwnColour()
+    {
+        foreach (var label in new[] { "Open release", "Dismiss", "Don't show again" })
+        {
+            var button = FindButton(label);
+            var text = button.GetVisualDescendants().OfType<TextBlock>().Single();
+            Assert.Equal(button.Foreground, text.Foreground);
+        }
+    }
+
+    [AvaloniaFact]
     public void Open_Clicked_OpensThePageOfTheReleaseAndCloses()
     {
         var card = FindCard();

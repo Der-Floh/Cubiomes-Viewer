@@ -41,12 +41,12 @@
                 <controls:InfoHint Text="{Binding HintDetails}">
                     <TextBlock Classes="damp" Text="{Binding Hint}" TextWrapping="Wrap"/>
                 </controls:InfoHint>
-                <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                    <TextBlock Classes="field-label" Text="{Binding ScaleLabel}"/>
-                    <ComboBox Grid.Row="1" Classes="fill" ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"/>
-                    <TextBlock Grid.Column="1" Classes="field-label" Text="{Binding HeightLabel}"/>
-                    <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Height}" Minimum="{Binding MinHeight}" Maximum="{Binding MaxHeight}" Increment="8" FormatString="0"/>
-                </Grid>
+                <controls:LabeledField Label="{Binding ScaleLabel}">
+                    <ComboBox Classes="fill" ItemsSource="{Binding Scales}" SelectedItem="{Binding SelectedScale}"/>
+                </controls:LabeledField>
+                <controls:LabeledField Label="{Binding HeightLabel}">
+                    <NumericUpDown Value="{Binding Height}" Minimum="{Binding MinHeight}" Maximum="{Binding MaxHeight}" Increment="8" FormatString="0"/>
+                </controls:LabeledField>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AnalysisResultsTemplate}"/>
             </StackPanel>
         </DataTemplate>
@@ -61,11 +61,14 @@
                 </Border>
                 <CheckBox Content="{Binding DescribeLabel}" IsChecked="{Binding Describe}"/>
                 <CheckBox Content="{Binding QuadsLabel}" IsChecked="{Binding ListQuads}"/>
-                <Grid Classes="pair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" IsVisible="{Binding ListQuads}">
-                    <ComboBox Grid.Row="1" Classes="fill" ItemsSource="{Binding QuadTypes}" SelectedItem="{Binding SelectedQuadType}"/>
-                    <TextBlock Grid.Column="1" Classes="field-label" Text="{Binding QuadQualityLabel}"/>
-                    <ComboBox Grid.Row="1" Grid.Column="1" Classes="fill" ItemsSource="{Binding QuadQualities}" SelectedItem="{Binding SelectedQuadQuality}"/>
-                </Grid>
+                <StackPanel Classes="form" IsVisible="{Binding ListQuads}">
+                    <controls:LabeledField Label="{Binding QuadTypeLabel}">
+                        <ComboBox Classes="fill" ItemsSource="{Binding QuadTypes}" SelectedItem="{Binding SelectedQuadType}"/>
+                    </controls:LabeledField>
+                    <controls:LabeledField Label="{Binding QuadQualityLabel}">
+                        <ComboBox Classes="fill" ItemsSource="{Binding QuadQualities}" SelectedItem="{Binding SelectedQuadQuality}"/>
+                    </controls:LabeledField>
+                </StackPanel>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AnalysisResultsTemplate}"/>
             </StackPanel>
         </DataTemplate>
@@ -89,8 +92,9 @@
 
                 <TextBlock Classes="section" Text="{Binding ScopeLabel}"/>
                 <StackPanel Classes="form" DataContext="{Binding Scope}" x:DataType="vm:AnalysisScopeViewModel">
-                    <TextBlock Classes="field-label" Text="{Binding SeedsLabel}"/>
-                    <ComboBox Classes="fill" ItemsSource="{Binding SeedChoices}" SelectedItem="{Binding SelectedSeeds}"/>
+                    <controls:LabeledField Label="{Binding SeedsLabel}">
+                        <ComboBox Classes="fill" ItemsSource="{Binding SeedChoices}" SelectedItem="{Binding SelectedSeeds}"/>
+                    </controls:LabeledField>
                     <controls:InfoHint Text="{Binding HintDetails}">
                         <TextBlock Classes="damp" Text="{Binding Hint}" TextWrapping="Wrap"/>
                     </controls:InfoHint>
@@ -111,8 +115,8 @@
             <StackPanel Classes="form" DataContext="{Binding SelectedTab}" x:DataType="vm:AnalysisTabViewModel">
                 <WrapPanel Classes="card-actions">
                     <Button Classes="accent" Content="{Binding RunLabel}" Command="{Binding RunCommand}" IsVisible="{Binding !IsRunning}"/>
-                    <Button Content="{Binding StopLabel}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}"/>
-                    <Button Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" IsVisible="{Binding HasRows}"/>
+                    <Button Classes="outlined" Content="{Binding StopLabel}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}"/>
+                    <Button Classes="outlined" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" IsVisible="{Binding HasRows}"/>
                 </WrapPanel>
                 <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
             </StackPanel>

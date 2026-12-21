@@ -7,13 +7,20 @@
              x:Class="Cubiomes_Viewer.Views.UpdateNoticeView"
              x:DataType="vm:UpdateNoticeViewModel">
 
+    <!-- The notification area's own template for text would draw the button labels in its colour and with its margins. -->
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="x:String">
+            <TextBlock Text="{Binding}"/>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
     <StackPanel Classes="notice">
         <TextBlock Classes="notice-title" Text="{Binding Title}"/>
         <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
         <WrapPanel Classes="card-actions">
             <Button Classes="accent" Content="{Binding OpenLabel}" Command="{Binding OpenCommand}" NotificationCard.CloseOnClick="True"/>
-            <Button Content="{Binding DismissLabel}" NotificationCard.CloseOnClick="True"/>
-            <Button Content="{Binding DontShowAgainLabel}" Command="{Binding DontShowAgainCommand}" NotificationCard.CloseOnClick="True"/>
+            <Button Classes="text" Content="{Binding DismissLabel}" NotificationCard.CloseOnClick="True"/>
+            <Button Classes="text" Content="{Binding DontShowAgainLabel}" Command="{Binding DontShowAgainCommand}" NotificationCard.CloseOnClick="True"/>
         </WrapPanel>
     </StackPanel>
 

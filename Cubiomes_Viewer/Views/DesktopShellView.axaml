@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:controls="using:Cubiomes_Viewer.Controls"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Cubiomes_Viewer.ViewModels"
              xmlns:views="using:Cubiomes_Viewer.Views"
@@ -15,26 +16,36 @@
         <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*">
             <Border Classes="rail-column">
                 <Grid RowDefinitions="*,Auto">
-                    <ListBox Classes="rail" SelectedIndex="{Binding SelectedPanelIndex}" SelectionMode="Single,Toggle">
-                        <ListBoxItem ToolTip.Tip="{Binding LayersLabel}">
-                            <controls:SvgIcon Source="{StaticResource LayersIcon}"/>
-                        </ListBoxItem>
-                        <ListBoxItem ToolTip.Tip="{Binding SearchLabel}">
-                            <controls:SvgIcon Source="{StaticResource SearchIcon}"/>
-                        </ListBoxItem>
-                        <ListBoxItem ToolTip.Tip="{Binding AnalysisLabel}">
-                            <controls:SvgIcon Source="{StaticResource AnalysisIcon}"/>
-                        </ListBoxItem>
-                        <ListBoxItem ToolTip.Tip="{Binding ExportLabel}">
-                            <controls:SvgIcon Source="{StaticResource ExportIcon}"/>
-                        </ListBoxItem>
-                        <ListBoxItem ToolTip.Tip="{Binding SettingsLabel}">
-                            <controls:SvgIcon Source="{StaticResource SettingsIcon}"/>
-                        </ListBoxItem>
-                    </ListBox>
-                    <Button Grid.Row="1" Classes="rail-button" Command="{Binding ToggleMapWindowCommand}" ToolTip.Tip="{Binding MapWindowLabel}" IsVisible="{Binding CanUndockMap}">
+                    <m3c:NavigationRail Classes="rail" SelectedIndex="{Binding SelectedPanelIndex}" SelectionMode="Single,Toggle">
+                        <m3c:NavigationRailItem ToolTip.Tip="{Binding LayersLabel}" Label="{Binding LayersLabel}">
+                            <m3c:NavigationRailItem.Icon>
+                                <controls:SvgIcon Source="{StaticResource LayersIcon}"/>
+                            </m3c:NavigationRailItem.Icon>
+                        </m3c:NavigationRailItem>
+                        <m3c:NavigationRailItem ToolTip.Tip="{Binding SearchLabel}" Label="{Binding SearchLabel}">
+                            <m3c:NavigationRailItem.Icon>
+                                <controls:SvgIcon Source="{StaticResource SearchIcon}"/>
+                            </m3c:NavigationRailItem.Icon>
+                        </m3c:NavigationRailItem>
+                        <m3c:NavigationRailItem ToolTip.Tip="{Binding AnalysisLabel}" Label="{Binding AnalysisLabel}">
+                            <m3c:NavigationRailItem.Icon>
+                                <controls:SvgIcon Source="{StaticResource AnalysisIcon}"/>
+                            </m3c:NavigationRailItem.Icon>
+                        </m3c:NavigationRailItem>
+                        <m3c:NavigationRailItem ToolTip.Tip="{Binding ExportLabel}" Label="{Binding ExportLabel}">
+                            <m3c:NavigationRailItem.Icon>
+                                <controls:SvgIcon Source="{StaticResource ExportIcon}"/>
+                            </m3c:NavigationRailItem.Icon>
+                        </m3c:NavigationRailItem>
+                        <m3c:NavigationRailItem ToolTip.Tip="{Binding SettingsLabel}" Label="{Binding SettingsLabel}">
+                            <m3c:NavigationRailItem.Icon>
+                                <controls:SvgIcon Source="{StaticResource SettingsIcon}"/>
+                            </m3c:NavigationRailItem.Icon>
+                        </m3c:NavigationRailItem>
+                    </m3c:NavigationRail>
+                    <m3c:IconButton Grid.Row="1" Classes="rail-button" Command="{Binding ToggleMapWindowCommand}" ToolTip.Tip="{Binding MapWindowLabel}" IsVisible="{Binding CanUndockMap}">
                         <controls:SvgIcon Source="{StaticResource MapWindowIcon}"/>
-                    </Button>
+                    </m3c:IconButton>
                 </Grid>
             </Border>
 
@@ -45,7 +56,7 @@
             <Panel Grid.Column="2" Name="MapSlot"/>
             <StackPanel Grid.Column="2" Classes="map-away" IsVisible="{Binding IsMapUndocked}">
                 <TextBlock Classes="damp" Text="{Binding MapWindowHint}"/>
-                <Button Content="{Binding DockMapLabel}" Command="{Binding ToggleMapWindowCommand}"/>
+                <Button Classes="outlined" Content="{Binding DockMapLabel}" Command="{Binding ToggleMapWindowCommand}"/>
             </StackPanel>
             <Thumb Grid.Column="2" Classes="panel-resizer" IsVisible="{Binding IsPanelOpen}" DragDelta="OnPanelResizerDragged"/>
         </Grid>

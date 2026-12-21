@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Cubiomes_Viewer.ViewModels"
              xmlns:controls="using:Cubiomes_Viewer.Controls"
+             xmlns:m3c="using:Material3.Avalonia.Controls"
              mc:Ignorable="d" d:DesignWidth="260" d:DesignHeight="60"
              x:Class="Cubiomes_Viewer.Views.NearestSearchView"
              x:DataType="vm:NearestSearchViewModel">
@@ -14,9 +15,9 @@
                 <TextBlock Classes="task-title" Text="{Binding Title}"/>
                 <TextBlock Classes="damp" Text="{Binding StatusText}" IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
             </StackPanel>
-            <Button Grid.Column="1" Classes="card-close" Command="{Binding StopCommand}" ToolTip.Tip="{Binding StopLabel}">
+            <m3c:IconButton Grid.Column="1" Classes="card-close" Command="{Binding StopCommand}" ToolTip.Tip="{Binding StopLabel}">
                 <controls:SvgIcon Source="{StaticResource CloseIcon}"/>
-            </Button>
+            </m3c:IconButton>
         </Grid>
     </Border>
 

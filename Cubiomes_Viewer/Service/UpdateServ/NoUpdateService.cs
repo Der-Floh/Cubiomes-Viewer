@@ -9,4 +9,7 @@ public sealed class NoUpdateService : IUpdateService
     public bool CanCheck => false;
 
     public Task<AppRelease?> FindNewerReleaseAsync(CancellationToken cancellationToken = default) => Task.FromResult<AppRelease?>(null);
+
+    public Task DownloadAsync(ReleaseAsset asset, string destinationPath, CancellationToken cancellationToken = default)
+        => throw new NotSupportedException("This copy of the app does not download releases.");
 }

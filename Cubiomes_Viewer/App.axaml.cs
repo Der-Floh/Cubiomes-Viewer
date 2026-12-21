@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Cubiomes_Viewer.Controls.Map;
 using Cubiomes_Viewer.Data;
 using Cubiomes_Viewer.Extensions;
+using Cubiomes_Viewer.Engine.Data.Settings;
 using Cubiomes_Viewer.Engine.Extensions;
 using Cubiomes_Viewer.Engine.Service.SearchServ;
 using Cubiomes_Viewer.Engine.Service.SettingsServ;
@@ -13,6 +14,8 @@ using Cubiomes_Viewer.Service.AppAddressServ;
 using Cubiomes_Viewer.Service.BrowserServ;
 using Cubiomes_Viewer.Service.ClipboardServ;
 using Cubiomes_Viewer.Service.CsvServ;
+using Cubiomes_Viewer.Service.DensityServ;
+using Cubiomes_Viewer.Service.LifetimeServ;
 using Cubiomes_Viewer.Service.LootDescriptionServ;
 using Cubiomes_Viewer.Service.MapLinkServ;
 using Cubiomes_Viewer.Service.MapStyleServ;
@@ -54,6 +57,7 @@ public sealed partial class App : Application
         var services = new ServiceCollection();
         ConfigureServices(services);
         Services = services.BuildServiceProvider();
+        Services.GetRequiredService<IDensityService>().Apply(AppearanceSettings.DefaultDensity);
 
         SetupGlobalExceptionHandlers();
 
@@ -61,7 +65,11 @@ public sealed partial class App : Application
         {
             LoadSettingsBeforeTheWindowOpens();
             desktop.MainWindow = Services.GetRequiredService<MainWindow>();
-            desktop.Exit += (_, _) => FlushStoredStateAsync().GetAwaiter().GetResult();
+            desktop.Exit += (_, _) =>
+            {
+                FlushStoredStateAsync().GetAwaiter().GetResult();
+                Services.GetRequiredService<IAppUpdater>().InstallIfReady();
+            };
         }
         else if (ApplicationLifetime is IActivityApplicationLifetime activity)
         {
@@ -167,6 +175,7 @@ public sealed partial class App : Application
         services.AddSingleton<INotificationService, NotificationService>();
         services.AddSingleton<IProgressService, ProgressService>();
         services.AddSingleton<IThemeService, ThemeService>();
+        services.AddSingleton<IDensityService, DensityService>();
         services.AddSingleton<IUiZoomService, UiZoomService>();
         services.AddSingleton<ITileBitmapService, TileBitmapService>();
         services.AddSingleton<IMapStyleService, MapStyleService>();
@@ -176,6 +185,9 @@ public sealed partial class App : Application
         services.AddSingleton<ILootDescriptionService, LootDescriptionService>();
         services.AddSingleton<IWindowService, WindowService>();
         services.AddSingleton<IUpdateService, NoUpdateService>();
+        services.AddSingleton<IAppInstallation, StandaloneAppInstallation>();
+        services.AddSingleton<IAppUpdater, AppUpdater>();
+        services.AddSingleton<IAppLifetimeService, AppLifetimeService>();
         services.AddSingleton<IAppAddressService, NoAddressBarService>();
         services.AddSingleton<IViewHistoryService, ViewHistoryService>();
         services.AddSingleton<IMapLinkService, MapLinkService>();
@@ -207,6 +219,7 @@ public sealed partial class App : Application
         services.AddView<ExportViewModel, ExportView>();
         services.AddView<SettingsViewModel, SettingsView>();
         services.AddView<UpdateNoticeViewModel, UpdateNoticeView>();
+        services.AddView<UpdateReadyNoticeViewModel, UpdateReadyNoticeView>();
 
         // view models
         services.AddSingleton<MainViewModel>();
@@ -214,6 +227,7 @@ public sealed partial class App : Application
         services.AddSingleton<MapViewModel>();
         services.AddSingleton<StatusBarViewModel>();
         services.AddSingleton<NearestSearchViewModel>();
+        services.AddSingleton<MapControlsViewModel>();
         services.AddSingleton<MapMenuViewModel>();
         services.AddSingleton<ChestLootViewModel>();
         services.AddSingleton<SelectionViewModel>();
