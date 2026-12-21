@@ -9,7 +9,7 @@
         <Setter Property="Height" Value="40"/>
         <Setter Property="FontSize" Value="14"/>
     </Style>
-    <Style Selector="Button:not(.pin-entry):not(.preset), DropDownButton, ToggleButton:not(.condition-header):not(.expander)">
+    <Style Selector="Button:not(.pin-entry):not(.preset):not(.caption), DropDownButton, ToggleButton:not(.condition-header):not(.expander)">
         <Setter Property="MinHeight" Value="32"/>
         <Setter Property="Height" Value="32"/>
         <Setter Property="Padding" Value="16,0"/>

@@ -327,6 +327,7 @@ Decided along the way:
 - A disabled control shows the arrow cursor, as the library sets it; every enabled one shows the hand.
 - Settings rows are an app control, `SettingSwitch`: the library's switch row has no place for the info button.
 - On a phone the map controls lie in a row along the top of the map, with the legend below them, so that the bottom sheet never covers them.
+- On Windows the world bar is the title bar: the app's name stands right next to its icon and gives up its room before the fields wrap, and the caption buttons take the height of the bar's first row, at every density and interface size, as in Cursor Installer Creator.
 
 Library and framework quirks the app works around, each where it applies:
 

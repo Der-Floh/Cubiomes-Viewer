@@ -175,6 +175,39 @@ public sealed class MainContainerTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void CaptionButtons_WorldBarOnOneRow_TakeItsHeight()
+    {
+        DrawTitleBar();
+
+        var groups = WorldBarGroups();
+
+        Assert.Single(groups.Select(group => group.Top).Distinct());
+        Assert.Equal(VisibleWorldBar().Bounds.Height, _window.ExtendClientAreaTitleBarHeightHint, tolerance: 1);
+    }
+
+    [AvaloniaFact]
+    public void CaptionButtons_WorldBarWrappedAtALargerInterfaceSize_CoverItsFirstRowOnly()
+    {
+        _services.GetRequiredService<IUiZoomService>().Apply(150);
+        DrawTitleBar();
+
+        var groups = WorldBarGroups();
+        var firstRowTop = groups.Min(group => group.Top);
+        var firstRowBottom = groups.Where(group => group.Top == firstRowTop).Max(group => group.Bottom);
+        var secondRowTop = groups.Where(group => group.Top > firstRowTop).Min(group => group.Top);
+
+        Assert.InRange(_window.ExtendClientAreaTitleBarHeightHint, firstRowBottom, secondRowTop);
+    }
+
+    [AvaloniaFact]
+    public void CaptionButtons_UnderTheSystemTitleBar_KeepTheirOwnHeight()
+    {
+        HeadlessInput.Render();
+
+        Assert.Equal(-1, _window.ExtendClientAreaTitleBarHeightHint);
+    }
+
+    [AvaloniaFact]
     public void MapControls_OnAPhone_StayAboveTheOpenPanel()
     {
         (_window.Width, _window.Height) = (PhoneWidth, PhoneHeight);
@@ -228,6 +261,20 @@ public sealed class MainContainerTests : IDisposable
 
         Assert.False(mapWindow.IsVisible);
     }
+
+    private void DrawTitleBar()
+    {
+        _window.ExtendClientAreaToDecorationsHint = true;
+        _window.Classes.Add(MainWindow.TitleBarClass);
+        HeadlessInput.Render();
+    }
+
+    private WorldBarView VisibleWorldBar() => _window.GetVisualDescendants().OfType<WorldBarView>().Single(view => view.IsEffectivelyVisible);
+
+    /// <summary>The top and bottom of each group of fields in the visible world bar, in the window.</summary>
+    private List<(double Top, double Bottom)> WorldBarGroups()
+        => [.. VisibleWorldBar().GetVisualDescendants().OfType<WrapPanel>().Where(panel => panel.Classes.Contains("toolbar-group"))
+            .Select(group => (group.TranslatePoint(default, _window)!.Value.Y, group.TranslatePoint(new Point(0, group.Bounds.Height), _window)!.Value.Y))];
 
     private sealed class DesktopWindows : IWindowService
     {

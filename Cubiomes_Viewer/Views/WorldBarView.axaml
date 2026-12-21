@@ -10,11 +10,11 @@
              x:Class="Cubiomes_Viewer.Views.WorldBarView"
              x:DataType="vm:WorldBarViewModel">
 
-    <Border Classes="world-bar" WindowDecorationProperties.ElementRole="TitleBar">
+    <Border Name="Bar" Classes="world-bar" WindowDecorationProperties.ElementRole="TitleBar">
         <controls:TitleBarPanel>
             <Image Classes="app-icon" Source="/Assets/icon-x256.png" RenderOptions.BitmapInterpolationMode="HighQuality"/>
             <TextBlock controls:TitleBarPanel.Part="Title" Classes="app-name" Text="{x:Static data:Constants.AppName}"/>
-            <WrapPanel Classes="world-groups">
+            <WrapPanel Name="Groups" Classes="world-groups">
                 <WrapPanel Classes="toolbar-group" WindowDecorationProperties.ElementRole="User">
                     <controls:LabeledField Label="{Binding SeedLabel}">
                         <TextBox Classes="seed" Classes.pending="{Binding IsSeedPending}" Text="{Binding SeedText}" PlaceholderText="{Binding SeedPlaceholder}">
