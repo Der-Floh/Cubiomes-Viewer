@@ -98,8 +98,12 @@
                 <TextBlock Text="{Binding VersionText}"/>
                 <StackPanel Classes="form" IsVisible="{Binding CanCheck}">
                     <controls:SettingSwitch Content="{Binding CheckAtStartLabel}" IsChecked="{Binding CheckAtStart}" Hint="{Binding CheckAtStartHint}"/>
+                    <controls:SettingSwitch Content="{Binding InstallAutomaticallyLabel}" IsChecked="{Binding InstallAutomatically}" Hint="{Binding InstallAutomaticallyHint}"
+                                            IsVisible="{Binding CanInstall}"/>
                     <WrapPanel Classes="card-actions">
-                        <Button Classes="accent" Content="{Binding OpenReleaseLabel}" Command="{Binding OpenReleaseCommand}" IsVisible="{Binding HasNewerRelease}"/>
+                        <Button Classes="accent" Content="{Binding RestartLabel}" Command="{Binding RestartCommand}" IsVisible="{Binding IsUpdateReady}"/>
+                        <Button Classes="accent" Classes.outlined="{Binding IsUpdateReady}" Content="{Binding OpenReleaseLabel}" Command="{Binding OpenReleaseCommand}"
+                                IsVisible="{Binding HasNewerRelease}"/>
                         <Button Classes="outlined" Content="{Binding CheckLabel}" Command="{Binding CheckCommand}"/>
                     </WrapPanel>
                     <TextBlock Classes="damp" Text="{Binding StatusText}" TextWrapping="Wrap" IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>

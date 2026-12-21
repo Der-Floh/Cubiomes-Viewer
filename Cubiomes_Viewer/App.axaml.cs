@@ -14,6 +14,7 @@ using Cubiomes_Viewer.Service.BrowserServ;
 using Cubiomes_Viewer.Service.ClipboardServ;
 using Cubiomes_Viewer.Service.CsvServ;
 using Cubiomes_Viewer.Service.DensityServ;
+using Cubiomes_Viewer.Service.LifetimeServ;
 using Cubiomes_Viewer.Service.LootDescriptionServ;
 using Cubiomes_Viewer.Service.MapLinkServ;
 using Cubiomes_Viewer.Service.MapStyleServ;
@@ -62,7 +63,11 @@ public sealed partial class App : Application
         {
             LoadSettingsBeforeTheWindowOpens();
             desktop.MainWindow = Services.GetRequiredService<MainWindow>();
-            desktop.Exit += (_, _) => FlushStoredStateAsync().GetAwaiter().GetResult();
+            desktop.Exit += (_, _) =>
+            {
+                FlushStoredStateAsync().GetAwaiter().GetResult();
+                Services.GetRequiredService<IAppUpdater>().InstallIfReady();
+            };
         }
         else if (ApplicationLifetime is IActivityApplicationLifetime activity)
         {
@@ -178,6 +183,9 @@ public sealed partial class App : Application
         services.AddSingleton<ILootDescriptionService, LootDescriptionService>();
         services.AddSingleton<IWindowService, WindowService>();
         services.AddSingleton<IUpdateService, NoUpdateService>();
+        services.AddSingleton<IAppInstallation, StandaloneAppInstallation>();
+        services.AddSingleton<IAppUpdater, AppUpdater>();
+        services.AddSingleton<IAppLifetimeService, AppLifetimeService>();
         services.AddSingleton<IAppAddressService, NoAddressBarService>();
         services.AddSingleton<IViewHistoryService, ViewHistoryService>();
         services.AddSingleton<IMapLinkService, MapLinkService>();
@@ -209,6 +217,7 @@ public sealed partial class App : Application
         services.AddView<ExportViewModel, ExportView>();
         services.AddView<SettingsViewModel, SettingsView>();
         services.AddView<UpdateNoticeViewModel, UpdateNoticeView>();
+        services.AddView<UpdateReadyNoticeViewModel, UpdateReadyNoticeView>();
 
         // view models
         services.AddSingleton<MainViewModel>();

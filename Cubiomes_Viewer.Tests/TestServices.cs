@@ -3,6 +3,7 @@ using Cubiomes_Viewer.Engine.Service.ComputeServ;
 using Cubiomes_Viewer.Service.AppAddressServ;
 using Cubiomes_Viewer.Service.BrowserServ;
 using Cubiomes_Viewer.Service.ClipboardServ;
+using Cubiomes_Viewer.Service.LifetimeServ;
 using Cubiomes_Viewer.Service.NotificationServ;
 using Cubiomes_Viewer.Service.ProgressServ;
 using Cubiomes_Viewer.Service.StorageServ;
@@ -11,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Cubiomes_Viewer.Tests;
 
-/// <summary>Builds the application's services with storage, compute, notifications, progress, the clipboard, the browser, the file pickers and the address bar replaced by test-safe ones.</summary>
+/// <summary>Builds the application's services with storage, compute, notifications, progress, the clipboard, the browser, the file pickers, the address bar and the app's shutdown replaced by test-safe ones.</summary>
 internal static class TestServices
 {
     /// <param name="configure">Replaces further services, such as one a test fakes.</param>
@@ -35,5 +36,6 @@ internal static class TestServices
         services.AddSingleton<IBrowserService, RecordingBrowserService>();
         services.AddSingleton<IStorageService, MemoryStorageService>();
         services.AddSingleton<IAppAddressService, RecordingAppAddressService>();
+        services.AddSingleton<IAppLifetimeService, RecordingLifetimeService>();
     }
 }

@@ -333,6 +333,7 @@ Library and framework quirks the app works around, each where it applies:
 - Disabled buttons: the library fades the whole container, label included, to 12 %, which leaves the label at about 5 %. The app fades only the container, so the label stays at the M3 38 %.
 - The notification area's own template for text also draws the labels of buttons inside a notice, in its colour and with its margins; the update notice brings its own template for text.
 - Avalonia 12 clips content controls by default, which cut the floating labels; plain content hosts and info hints do not clip.
+- Self-drawn title bars: the library's theme for window decorations does not load under Avalonia 12.2.2, because its close button's theme styles a child. On Windows the main window draws its own title bar, so the app brings its own theme for the caption buttons, with M3 state layers, a red close button and the hand cursor.
 
 Checks run at the end:
 
@@ -340,7 +341,6 @@ Checks run at the end:
 - Native AOT (release profile, linux-x64): no warning beyond the existing `Svg.Model` one; the binary is 45.6 MB (45.35 MB before) and starts and draws the map.
 - Browser (release, WebAssembly AOT and trimming): no warning beyond the same one; it loads in Chromium without console errors, draws the map, and its Settings switch theme and options when clicked.
 - Android (release, with the NDK-built native library and profiled AOT): no warning; the APK holds the native library for arm64 and x64 and the new splash colours.
-- Self-drawn title bars: Avalonia 12.2.2 draws a window's frame itself only when the window extends into its title bar or under the experimental X11 option `ForceDrawnDecorations`. The app does neither, so the library's caption button theme, which does not load under 12.2.2, is never used. A window that turns either on needs a fixed copy of that theme.
 
 Left open:
 
