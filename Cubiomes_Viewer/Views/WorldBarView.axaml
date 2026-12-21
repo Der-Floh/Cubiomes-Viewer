@@ -11,10 +11,10 @@
              x:DataType="vm:WorldBarViewModel">
 
     <Border Classes="world-bar" WindowDecorationProperties.ElementRole="TitleBar">
-        <DockPanel>
-            <Image DockPanel.Dock="Left" Classes="app-icon" Source="/Assets/icon-x256.png" RenderOptions.BitmapInterpolationMode="HighQuality"/>
-            <Border DockPanel.Dock="Right" Classes="caption-space"/>
-            <WrapPanel DockPanel.Dock="Left" Classes="world-groups">
+        <controls:TitleBarPanel>
+            <Image Classes="app-icon" Source="/Assets/icon-x256.png" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+            <TextBlock controls:TitleBarPanel.Part="Title" Classes="app-name" Text="{x:Static data:Constants.AppName}"/>
+            <WrapPanel Classes="world-groups">
                 <WrapPanel Classes="toolbar-group" WindowDecorationProperties.ElementRole="User">
                     <controls:LabeledField Label="{Binding SeedLabel}">
                         <TextBox Classes="seed" Classes.pending="{Binding IsSeedPending}" Text="{Binding SeedText}" PlaceholderText="{Binding SeedPlaceholder}">
@@ -65,8 +65,8 @@
                 </WrapPanel>
 
             </WrapPanel>
-            <TextBlock Classes="app-name" Text="{x:Static data:Constants.AppName}"/>
-        </DockPanel>
+            <Border controls:TitleBarPanel.Part="Trailing" Classes="caption-space"/>
+        </controls:TitleBarPanel>
     </Border>
 
 </UserControl>
