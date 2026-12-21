@@ -19,6 +19,7 @@ namespace Cubiomes_Viewer.Tests.Views;
 /// <summary>The single map view moving between the main window and a window of its own, as on the desktop.</summary>
 public sealed class MainContainerTests : IDisposable
 {
+    private const double CaptionSpaceOnScreen = 146;
     private const int PhoneWidth = 412;
     private const int PhoneHeight = 860;
 
@@ -155,6 +156,22 @@ public sealed class MainContainerTests : IDisposable
         Assert.Same(_window, inMainWindow);
         Assert.IsType<MapWindow>(TopLevel.GetTopLevel(controls));
         Assert.DoesNotContain(worldBar.GetVisualDescendants().OfType<Button>(), button => button.Command == _main.Map.ZoomInCommand);
+    }
+
+    [AvaloniaFact]
+    public void MainWindow_DrawsItsOwnTitleBarOnlyOnWindows()
+        => Assert.Equal(OperatingSystem.IsWindows(), _services.GetRequiredService<MainWindow>().ExtendClientAreaToDecorationsHint);
+
+    [AvaloniaFact]
+    public void CaptionSpace_AtALargerInterfaceSize_KeepsTheWidthTheCaptionButtonsTakeOnScreen()
+    {
+        _window.Classes.Add(MainWindow.TitleBarClass);
+        _services.GetRequiredService<IUiZoomService>().Apply(150);
+        HeadlessInput.Render();
+
+        var space = _window.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("caption-space") && border.IsEffectivelyVisible);
+
+        Assert.Equal(CaptionSpaceOnScreen, space.Bounds.Width * 1.5, tolerance: 1);
     }
 
     [AvaloniaFact]

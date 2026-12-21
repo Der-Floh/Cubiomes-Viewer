@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:controls="using:Cubiomes_Viewer.Controls"
+             xmlns:data="using:Cubiomes_Viewer.Data"
              xmlns:m3c="using:Material3.Avalonia.Controls"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Cubiomes_Viewer.ViewModels"
@@ -9,57 +10,63 @@
              x:Class="Cubiomes_Viewer.Views.WorldBarView"
              x:DataType="vm:WorldBarViewModel">
 
-    <Border Classes="world-bar">
-        <WrapPanel>
-            <WrapPanel Classes="toolbar-group">
-                <controls:LabeledField Label="{Binding SeedLabel}">
-                <TextBox Classes="seed" Classes.pending="{Binding IsSeedPending}" Text="{Binding SeedText}" PlaceholderText="{Binding SeedPlaceholder}">
-                    <TextBox.KeyBindings>
-                        <KeyBinding Gesture="Enter" Command="{Binding ApplySeedCommand}"/>
-                        <KeyBinding Gesture="Escape" Command="{Binding RevertSeedCommand}"/>
-                    </TextBox.KeyBindings>
-                    <TextBox.InnerRightContent>
-                        <m3c:IconButton Classes="seed-open" Command="{Binding ApplySeedCommand}" ToolTip.Tip="{Binding OpenSeedLabel}" IsVisible="{Binding IsSeedPending}">
-                            <controls:SvgIcon Source="{StaticResource ForwardIcon}"/>
-                        </m3c:IconButton>
-                    </TextBox.InnerRightContent>
-                </TextBox>
-                </controls:LabeledField>
-                <m3c:IconButton Classes="icon" Command="{Binding RandomSeedCommand}" ToolTip.Tip="{Binding RandomSeedLabel}">
-                    <controls:SvgIcon Source="{StaticResource DiceIcon}"/>
-                </m3c:IconButton>
-                <DropDownButton Classes="text" Content="{Binding RecentSeedsLabel}" IsEnabled="{Binding HasRecentSeeds}" VerticalAlignment="Center">
-                    <DropDownButton.Flyout>
-                        <MenuFlyout ItemsSource="{Binding RecentSeeds}" Placement="BottomEdgeAlignedLeft">
-                            <MenuFlyout.ItemContainerTheme>
-                                <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:RecentSeedViewModel">
-                                    <Setter Property="Header" Value="{Binding Display}"/>
-                                    <Setter Property="Command" Value="{Binding OpenCommand}"/>
-                                </ControlTheme>
-                            </MenuFlyout.ItemContainerTheme>
-                        </MenuFlyout>
-                    </DropDownButton.Flyout>
-                </DropDownButton>
-                <TextBlock Classes="field-label" Classes.pending="{Binding IsSeedPending}" Text="{Binding SeedStatus}"/>
-            </WrapPanel>
+    <Border Classes="world-bar" WindowDecorationProperties.ElementRole="TitleBar">
+        <DockPanel>
+            <Image DockPanel.Dock="Left" Classes="app-icon" Source="/Assets/icon-x256.png" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+            <Border DockPanel.Dock="Right" Classes="caption-space"/>
+            <WrapPanel DockPanel.Dock="Left" Classes="world-groups">
+                <WrapPanel Classes="toolbar-group" WindowDecorationProperties.ElementRole="User">
+                    <controls:LabeledField Label="{Binding SeedLabel}">
+                        <TextBox Classes="seed" Classes.pending="{Binding IsSeedPending}" Text="{Binding SeedText}" PlaceholderText="{Binding SeedPlaceholder}">
+                            <TextBox.KeyBindings>
+                                <KeyBinding Gesture="Enter" Command="{Binding ApplySeedCommand}"/>
+                                <KeyBinding Gesture="Escape" Command="{Binding RevertSeedCommand}"/>
+                            </TextBox.KeyBindings>
+                            <TextBox.InnerRightContent>
+                                <m3c:IconButton Classes="seed-open" Command="{Binding ApplySeedCommand}" ToolTip.Tip="{Binding OpenSeedLabel}" IsVisible="{Binding IsSeedPending}">
+                                    <controls:SvgIcon Source="{StaticResource ForwardIcon}"/>
+                                </m3c:IconButton>
+                            </TextBox.InnerRightContent>
+                        </TextBox>
+                    </controls:LabeledField>
+                    <m3c:IconButton Classes="icon" Command="{Binding RandomSeedCommand}" ToolTip.Tip="{Binding RandomSeedLabel}">
+                        <controls:SvgIcon Source="{StaticResource DiceIcon}"/>
+                    </m3c:IconButton>
+                    <DropDownButton Classes="text" Content="{Binding RecentSeedsLabel}" IsEnabled="{Binding HasRecentSeeds}" VerticalAlignment="Center">
+                        <DropDownButton.Flyout>
+                            <MenuFlyout ItemsSource="{Binding RecentSeeds}" Placement="BottomEdgeAlignedLeft">
+                                <MenuFlyout.ItemContainerTheme>
+                                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:RecentSeedViewModel">
+                                        <Setter Property="Header" Value="{Binding Display}"/>
+                                        <Setter Property="Command" Value="{Binding OpenCommand}"/>
+                                    </ControlTheme>
+                                </MenuFlyout.ItemContainerTheme>
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                    <TextBlock Classes="field-label" Classes.pending="{Binding IsSeedPending}" Text="{Binding SeedStatus}"
+                               IsVisible="{Binding SeedStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                </WrapPanel>
 
-            <WrapPanel Classes="toolbar-group">
-                <controls:LabeledField Label="{Binding VersionLabel}">
-                    <ComboBox ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}"/>
-                </controls:LabeledField>
-                <m3c:FilterChip Content="{Binding LargeBiomesLabel}" IsChecked="{Binding LargeBiomes}" IsEnabled="{Binding IsLargeBiomesAvailable}" VerticalAlignment="Center"/>
-            </WrapPanel>
+                <WrapPanel Classes="toolbar-group" WindowDecorationProperties.ElementRole="User">
+                    <controls:LabeledField Label="{Binding VersionLabel}">
+                        <ComboBox ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}"/>
+                    </controls:LabeledField>
+                    <m3c:FilterChip Content="{Binding LargeBiomesLabel}" IsChecked="{Binding LargeBiomes}" IsEnabled="{Binding IsLargeBiomesAvailable}" VerticalAlignment="Center"/>
+                </WrapPanel>
 
-            <WrapPanel Classes="toolbar-group">
-                <controls:LabeledField Label="{Binding DimensionLabel}">
-                    <ComboBox ItemsSource="{Binding Dimensions}" SelectedItem="{Binding SelectedDimension}"/>
-                </controls:LabeledField>
-                <controls:LabeledField Label="{Binding SampleHeightLabel}">
-                    <NumericUpDown Classes="compact" Value="{Binding SampleHeight}" Minimum="{Binding MinSampleHeight}" Maximum="{Binding MaxSampleHeight}" Increment="1" FormatString="0"/>
-                </controls:LabeledField>
-            </WrapPanel>
+                <WrapPanel Classes="toolbar-group" WindowDecorationProperties.ElementRole="User">
+                    <controls:LabeledField Label="{Binding DimensionLabel}">
+                        <ComboBox ItemsSource="{Binding Dimensions}" SelectedItem="{Binding SelectedDimension}"/>
+                    </controls:LabeledField>
+                    <controls:LabeledField Label="{Binding SampleHeightLabel}">
+                        <NumericUpDown Classes="compact" Value="{Binding SampleHeight}" Minimum="{Binding MinSampleHeight}" Maximum="{Binding MaxSampleHeight}" Increment="1" FormatString="0"/>
+                    </controls:LabeledField>
+                </WrapPanel>
 
-        </WrapPanel>
+            </WrapPanel>
+            <TextBlock Classes="app-name" Text="{x:Static data:Constants.AppName}"/>
+        </DockPanel>
     </Border>
 
 </UserControl>

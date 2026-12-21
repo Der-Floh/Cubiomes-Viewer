@@ -4,11 +4,19 @@ using Avalonia.Threading;
 
 using Cubiomes_Viewer.Engine.Data.Settings;
 using Cubiomes_Viewer.Engine.Service.SettingsServ;
+using Cubiomes_Viewer.Views.Interop;
 
 namespace Cubiomes_Viewer.Views;
 
+/// <summary>
+/// The window of the desktop app. On Windows the world bar takes the place of the title bar: the window draws its caption
+/// buttons over the bar's right end, and the bar's free space moves the window.
+/// </summary>
 public sealed partial class MainWindow : Window
 {
+    /// <summary>Set while the content reaches into the title bar, so that styles can leave room for the caption buttons.</summary>
+    public const string TitleBarClass = "title-bar";
+
     private readonly ISettingsService _settingsService;
     private WindowPlacement? _normalPlacement;
 
@@ -19,6 +27,7 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         Content = container;
         _settingsService = settingsService;
+        ExtendClientAreaToDecorationsHint = OperatingSystem.IsWindows();
         RestorePlacement();
     }
 
@@ -27,6 +36,8 @@ public sealed partial class MainWindow : Window
         base.OnOpened(e);
         RememberNormalPlacement();
         PositionChanged += OnPositionChanged;
+        if (OperatingSystem.IsWindows())
+            CaptionButtonHandCursor.Attach(this);
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)
@@ -40,11 +51,20 @@ public sealed partial class MainWindow : Window
             : null;
     }
 
+    protected override void OnClosed(EventArgs e)
+    {
+        if (OperatingSystem.IsWindows())
+            CaptionButtonHandCursor.Detach(this);
+        base.OnClosed(e);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == ClientSizeProperty || change.Property == WindowStateProperty)
             RememberNormalPlacementOnceSettled();
+        else if (change.Property == IsExtendedIntoWindowDecorationsProperty)
+            Classes.Set(TitleBarClass, IsExtendedIntoWindowDecorations);
     }
 
     private void OnPositionChanged(object? sender, PixelPointEventArgs e) => RememberNormalPlacementOnceSettled();
