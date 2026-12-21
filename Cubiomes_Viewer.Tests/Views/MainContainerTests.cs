@@ -19,6 +19,9 @@ namespace Cubiomes_Viewer.Tests.Views;
 /// <summary>The single map view moving between the main window and a window of its own, as on the desktop.</summary>
 public sealed class MainContainerTests : IDisposable
 {
+    private const int PhoneWidth = 412;
+    private const int PhoneHeight = 860;
+
     private readonly ServiceProvider _services;
     private readonly MainViewModel _main;
     private readonly MapHostView _map;
@@ -152,6 +155,22 @@ public sealed class MainContainerTests : IDisposable
         Assert.Same(_window, inMainWindow);
         Assert.IsType<MapWindow>(TopLevel.GetTopLevel(controls));
         Assert.DoesNotContain(worldBar.GetVisualDescendants().OfType<Button>(), button => button.Command == _main.Map.ZoomInCommand);
+    }
+
+    [AvaloniaFact]
+    public void MapControls_OnAPhone_StayAboveTheOpenPanel()
+    {
+        (_window.Width, _window.Height) = (PhoneWidth, PhoneHeight);
+        _main.SelectedPanelIndex = 0;
+        HeadlessInput.Render();
+
+        var controls = _map.GetVisualDescendants().OfType<MapControlsView>().Single();
+        var sheet = _window.GetVisualDescendants().OfType<Border>().Single(border => border.Classes.Contains("sheet"));
+        var controlsBottom = controls.TranslatePoint(new Point(0, controls.Bounds.Height), _window)!.Value.Y;
+        var sheetTop = sheet.TranslatePoint(new Point(0, 0), _window)!.Value.Y;
+
+        Assert.True(sheet.IsEffectivelyVisible, "The panel did not open as a sheet.");
+        Assert.True(controlsBottom <= sheetTop, $"The map controls reach down to {controlsBottom}, under the sheet from {sheetTop}.");
     }
 
     [AvaloniaFact]

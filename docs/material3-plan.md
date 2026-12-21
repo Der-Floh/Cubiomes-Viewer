@@ -141,7 +141,7 @@ With the map controls gone from it, the bar fits on one row at 1280 px even at t
 - A floating vertical toolbar at the top right of the map: Back, Forward, Go to coordinates (with its flyout), World origin, Place a pin (a toggle), Zoom out, Zoom in.
 - It is a pill on surface container high with elevation 3, holding standard icon buttons.
 - It belongs to the map view, so the map's own window gets it too.
-- In the phone layout it sits at the top right, clear of the bottom sheet.
+- In the phone layout it lies in a row along the top right of the map, clear of the bottom sheet.
 
 **Navigation.**
 - Desktop: an M3 navigation rail, 80 px wide, with a 56 × 32 active pill, the filled icon when active, and a label under each item. Clicking the open item still closes the panel.
@@ -310,7 +310,7 @@ The app built with no other change, and the headless and AOT checks passed.
 
 ## 9. Outcome
 
-All six phases are done on this branch, one commit each, with `dotnet test` green after every one (521 UI tests at the end, up from 499).
+All six phases are done on this branch, one commit each, with `dotnet test` green after every one (522 UI tests at the end, up from 499).
 
 | Phase | What it brought |
 |---|---|
@@ -326,6 +326,7 @@ Decided along the way:
 - The theme choice "Follow system" is called "System", to fit its segment.
 - A disabled control shows the arrow cursor, as the library sets it; every enabled one shows the hand.
 - Settings rows are an app control, `SettingSwitch`: the library's switch row has no place for the info button.
+- On a phone the map controls lie in a row along the top of the map, with the legend below them, so that the bottom sheet never covers them.
 
 Library and framework quirks the app works around, each where it applies:
 
@@ -338,9 +339,10 @@ Checks run at the end:
 - Contrast: every text colour on the surfaces it sits on meets WCAG AA in light and dark; the lowest is success green on the light panel at 4.66:1, and field outlines reach at least 3.85:1.
 - Native AOT (release profile, linux-x64): no warning beyond the existing `Svg.Model` one; the binary is 45.6 MB (45.35 MB before) and starts and draws the map.
 - Browser (release, WebAssembly AOT and trimming): no warning beyond the same one; it loads in Chromium without console errors, draws the map, and its Settings switch theme and options when clicked.
+- Android (release, with the NDK-built native library and profiled AOT): no warning; the APK holds the native library for arm64 and x64 and the new splash colours.
+- Self-drawn title bars: Avalonia 12.2.2 draws a window's frame itself only when the window extends into its title bar or under the experimental X11 option `ForceDrawnDecorations`. The app does neither, so the library's caption button theme, which does not load under 12.2.2, is never used. A window that turns either on needs a fixed copy of that theme.
 
-Not checked here:
+Left open:
 
-- The Android build: this machine has no Android SDK.
-- Self-drawn title bars, which headless rendering cannot show and the app does not use.
-- On a phone, the world bar takes three rows at the roomy sizes, and an open bottom sheet covers the lower part of the map controls.
+- The Android app on a phone or emulator: this machine has neither.
+- On a phone the world bar takes three rows at the roomy sizes, 208 px of an 860 px screen where Fluent took four rows in 155 px; Compact brings it back to about that height.

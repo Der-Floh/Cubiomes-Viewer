@@ -1,7 +1,8 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:Cubiomes_Viewer.Controls"
-        xmlns:m3c="using:Material3.Avalonia.Controls">
+        xmlns:m3c="using:Material3.Avalonia.Controls"
+        xmlns:views="using:Cubiomes_Viewer.Views">
 
     <Styles.Resources>
         <ControlTheme x:Key="StatusProgress" TargetType="ProgressBar">
@@ -400,6 +401,9 @@
     <Style Selector="StackPanel.map-controls">
         <Setter Property="Spacing" Value="4"/>
     </Style>
+    <Style Selector=":is(views|MobileShellView) StackPanel.map-controls">
+        <Setter Property="Orientation" Value="Horizontal"/>
+    </Style>
 
     <Style Selector="Border.side-panel">
         <Setter Property="Background" Value="{DynamicResource Md3SurfaceContainerLowBrush}"/>
@@ -797,6 +801,9 @@
         <Setter Property="VerticalAlignment" Value="Top"/>
         <Setter Property="IsHitTestVisible" Value="False"/>
         <Setter Property="BoxShadow" Value="0 1 2 0 #4d000000, 0 1 3 1 #26000000"/>
+    </Style>
+    <Style Selector=":is(views|MobileShellView) Border.legend, :is(views|MobileShellView) Border.hover-chip">
+        <Setter Property="Margin" Value="8,84,16,8"/>
     </Style>
 
 </Styles>
