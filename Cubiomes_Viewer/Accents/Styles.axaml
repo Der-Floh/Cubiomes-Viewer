@@ -605,19 +605,28 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Md3OutlineBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="20"/>
-        <Setter Property="ClipToBounds" Value="True"/>
         <Setter Property="FontSize" Value="14"/>
-        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
                 <UniformGrid Rows="1"/>
             </ItemsPanelTemplate>
         </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border CornerRadius="{TemplateBinding CornerRadius}" ClipToBounds="True">
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                    </Border>
+                    <Border Name="PART_Outline" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
     </Style>
     <Style Selector="ListBox.segmented ListBoxItem">
         <Setter Property="Margin" Value="0"/>
         <Setter Property="Padding" Value="8,0"/>
-        <Setter Property="MinHeight" Value="38"/>
+        <Setter Property="MinHeight" Value="40"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Foreground" Value="{DynamicResource Md3OnSurfaceBrush}"/>
         <Setter Property="Template">

@@ -41,7 +41,7 @@
         <Setter Property="Padding" Value="16,4"/>
     </Style>
     <Style Selector="ListBox.segmented ListBoxItem">
-        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="MinHeight" Value="32"/>
     </Style>
 
 </Styles>
