@@ -9,7 +9,7 @@ using Cubiomes_Viewer.ViewModels;
 namespace Cubiomes_Viewer.Tests.Views;
 
 /// <summary>The notice of a newer release as the notification area shows it, clicked the way a user does.</summary>
-public sealed class UpdateNoticeViewTests : IDisposable
+public sealed class UpdateNoticeViewTests : IAsyncLifetime
 {
     private static readonly AppRelease _release = new() { Version = "5.2.0", PageUrl = new Uri("https://github.com/Der-Floh/Cubiomes-Viewer/releases/tag/v5.2.0") };
 
@@ -24,10 +24,21 @@ public sealed class UpdateNoticeViewTests : IDisposable
         _window.Show();
         var notice = new UpdateNoticeViewModel(_release, "5.1.0", _browser, () => _isTurnedOff = true, new RecordingNotificationService());
         _manager.Show(notice, NotificationType.Information, TimeSpan.Zero);
-        WaitUntilShown();
     }
 
-    public void Dispose() => _window.Close();
+    /// <summary>Lets the card finish sliding in, since a click while it moves can miss its button on a slow machine.</summary>
+    public async ValueTask InitializeAsync()
+    {
+        HeadlessInput.Render();
+        var card = FindCard();
+        await TestWait.UntilAsync(() => card.Opacity >= 1, "The notice did not finish appearing.");
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _window.Close();
+        return ValueTask.CompletedTask;
+    }
 
     [AvaloniaFact]
     public void Notice_Shown_TellsTheNewAndTheRunningVersion()
@@ -78,18 +89,6 @@ public sealed class UpdateNoticeViewTests : IDisposable
         Assert.True(_isTurnedOff);
         Assert.Empty(_browser.Pages);
         Assert.True(card.IsClosing || card.IsClosed, "The notice stayed open.");
-    }
-
-    /// <summary>Lets the card finish sliding in, since a click while it moves can miss its button on a slow machine.</summary>
-    private void WaitUntilShown()
-    {
-        HeadlessInput.Render();
-        var card = FindCard();
-        Assert.True(SpinWait.SpinUntil(() =>
-        {
-            HeadlessInput.Render();
-            return card.Opacity >= 1;
-        }, TimeSpan.FromSeconds(5)), "The notice did not finish appearing.");
     }
 
     private NotificationCard FindCard() => _window.GetVisualDescendants().OfType<NotificationCard>().Single();

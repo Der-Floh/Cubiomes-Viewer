@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Cubiomes_Viewer.Tests.Views;
 
 /// <summary>The notice of a downloaded update as the notification area shows it, clicked the way a user does.</summary>
-public sealed class UpdateReadyNoticeViewTests : IDisposable
+public sealed class UpdateReadyNoticeViewTests : IAsyncLifetime
 {
     private static readonly AppRelease _release = new() { Version = "5.2.0", PageUrl = new Uri("https://github.com/Der-Floh/Cubiomes-Viewer/releases/tag/v5.2.0") };
 
@@ -27,13 +27,20 @@ public sealed class UpdateReadyNoticeViewTests : IDisposable
         _window.Show();
         var notice = new UpdateReadyNoticeViewModel(_release, _services.GetRequiredService<IAppUpdater>(), new RecordingNotificationService());
         _manager.Show(notice, NotificationType.Success, TimeSpan.Zero);
-        WaitUntilShown();
     }
 
-    public void Dispose()
+    /// <summary>Lets the card finish sliding in, since a click while it moves can miss its button on a slow machine.</summary>
+    public async ValueTask InitializeAsync()
+    {
+        HeadlessInput.Render();
+        var card = FindCard();
+        await TestWait.UntilAsync(() => card.Opacity >= 1, "The notice did not finish appearing.");
+    }
+
+    public async ValueTask DisposeAsync()
     {
         _window.Close();
-        _services.Dispose();
+        await _services.DisposeAsync();
     }
 
     private RecordingLifetimeService Lifetime => (RecordingLifetimeService)_services.GetRequiredService<IAppLifetimeService>();
@@ -73,18 +80,6 @@ public sealed class UpdateReadyNoticeViewTests : IDisposable
 
         Assert.Equal(0, Lifetime.Shutdowns);
         Assert.True(card.IsClosing || card.IsClosed, "The notice stayed open.");
-    }
-
-    /// <summary>Lets the card finish sliding in, since a click while it moves can miss its button on a slow machine.</summary>
-    private void WaitUntilShown()
-    {
-        HeadlessInput.Render();
-        var card = FindCard();
-        Assert.True(SpinWait.SpinUntil(() =>
-        {
-            HeadlessInput.Render();
-            return card.Opacity >= 1;
-        }, TimeSpan.FromSeconds(5)), "The notice did not finish appearing.");
     }
 
     private NotificationCard FindCard() => _window.GetVisualDescendants().OfType<NotificationCard>().Single();
