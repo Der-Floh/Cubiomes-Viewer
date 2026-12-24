@@ -31,6 +31,10 @@ public sealed partial class BiomePickerViewModel : ObservableObject
 
     public IReadOnlyList<DimensionChoice> Dimensions { get; }
 
+    /// <summary>Whether the dimension is fixed to the one the picker was made with, hiding its selector. Used where the
+    /// dimension is decided by what is picked, such as the dimension a structure generates in.</summary>
+    public bool IsDimensionLocked { get; init; }
+
     /// <summary>The biomes of the dimension that match the filter, together with the chosen ones even when the version lacks them.</summary>
     public ObservableCollection<BiomeToggleViewModel> Biomes { get; } = [];
 

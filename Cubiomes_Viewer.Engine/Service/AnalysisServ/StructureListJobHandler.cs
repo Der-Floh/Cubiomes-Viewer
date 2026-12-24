@@ -24,11 +24,18 @@ public sealed class StructureListJobHandler(IStructureFinder structureFinder) : 
             .ThenBy(position => position.Z)
             .ThenBy(position => position.X);
 
+        var filtering = !request.Biomes.IsEmpty;
+        var biomes = filtering ? new StructureBiomeFilter(generator, placement.Dimension, request.World.Version) : null;
+
         List<StructureEntry> entries = [];
         foreach (var position in positions)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            entries.Add(new StructureEntry(position, request.Describe ? generator.DescribeStructure(request.Type, position) : null));
+            var details = request.Describe || filtering ? generator.DescribeStructure(request.Type, position) : null;
+            var met = biomes?.Match(request.Type, position, details, request.Mode, request.Biomes);
+            if (filtering && met is null)
+                continue;
+            entries.Add(new StructureEntry(position, request.Describe ? details : null, met ?? default));
         }
 
         return new StructureListing { Type = request.Type, Dimension = placement.Dimension, Entries = [.. entries] };

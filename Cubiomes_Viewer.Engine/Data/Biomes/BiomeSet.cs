@@ -73,6 +73,18 @@ public readonly record struct BiomeSet
     /// <summary>The biome ids of the set in ascending order.</summary>
     public int[] ToArray() => [.. Enumerable.Range(0, MaxBiome + 1).Where(Contains)];
 
+    /// <summary>A set holding the biomes of both sets.</summary>
+    public BiomeSet Union(BiomeSet other)
+        => new(_bits0 | other._bits0, _bits1 | other._bits1, _bits2 | other._bits2, _bits3 | other._bits3);
+
+    /// <summary>Whether the two sets share at least one biome.</summary>
+    public bool Intersects(BiomeSet other)
+        => ((_bits0 & other._bits0) | (_bits1 & other._bits1) | (_bits2 & other._bits2) | (_bits3 & other._bits3)) != 0;
+
+    /// <summary>Whether every biome of this set is also in <paramref name="other"/>.</summary>
+    public bool IsSubsetOf(BiomeSet other)
+        => ((_bits0 & ~other._bits0) | (_bits1 & ~other._bits1) | (_bits2 & ~other._bits2) | (_bits3 & ~other._bits3)) == 0;
+
     public override string ToString() => string.Join(", ", ToArray());
 
     private ulong GetWord(int index) => index switch
