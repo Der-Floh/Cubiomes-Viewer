@@ -123,6 +123,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IStructureCatalog, StructureCatalog>();
         services.AddSingleton<IStructureFeatureCatalog, StructureFeatureCatalog>();
         services.AddSingleton<IStructureHeightService, StructureHeightService>();
+        services.AddSingleton<IStructureBiomeService, StructureBiomeService>();
         services.AddSingleton<ILootCatalog, LootCatalog>();
         services.AddSingleton<IStructureAreaService, StructureAreaService>();
         services.AddSingleton<IWorldLandmarkService, WorldLandmarkService>();

@@ -23,8 +23,8 @@ using Cubiomes_Viewer.Service.StructureDescriptionServ;
 namespace Cubiomes_Viewer.ViewModels;
 
 /// <summary>
-/// The structures of the chosen types in what the map shows, nearest first, and the quads of hut-like structures. Only the
-/// types of the dimension the map shows are offered.
+/// The structures of the chosen types in what the map shows, nearest first, and the quads of hut-like structures, all of them
+/// or only those in chosen biomes. Only the types and biomes of the dimension the map shows are offered.
 /// </summary>
 public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
 {
@@ -32,11 +32,12 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
     public override string RunLabel { get; } = "List structures";
     public string TypesLabel { get; } = "Structures";
     public string DescribeLabel { get; } = "With their details";
-    public string BiomesLabel { get; } = "Only in these biomes";
-    public string ModeLabel { get; } = "Match how";
     public string QuadsLabel { get; } = "Also list quads of";
     public string QuadTypeLabel { get; } = "Structure";
     public string QuadQualityLabel { get; } = "At least as close as";
+    public string BiomesLabel { get; } = "Only in chosen biomes";
+    public string ModeLabel { get; } = "What has to lie in them";
+    public string ModeHint { get; } = "The middle is the spot whose biome let the game place the structure. Mineshafts, nether fortresses and end cities are looked at piece by piece; of villages, bastions, ancient cities and trial chambers only the start piece is known, and of mansions, shipwrecks and others of unknown size only the middle. The structures of a quad count as one. Ancient cities, trial chambers and geodes count with the biome at their depth, everything else with the one at the surface.";
 
     [ObservableProperty]
     public partial bool Describe { get; set; } = true;
@@ -50,11 +51,13 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
     [ObservableProperty]
     public partial ComboChoice<QuadQuality>? SelectedQuadQuality { get; set; }
 
-    /// <summary>The biomes a structure has to meet, in the dimension the structures generate in.</summary>
     [ObservableProperty]
-    public partial BiomePickerViewModel Picker { get; set; }
+    public partial bool FilterBiomes { get; set; }
 
-    /// <summary>How a structure is matched against the chosen biomes.</summary>
+    /// <summary>Picks among the biomes of the dimension the map shows; every dimension keeps its own choice.</summary>
+    [ObservableProperty]
+    public partial BiomePickerViewModel Picker { get; private set; }
+
     [ObservableProperty]
     public partial ComboChoice<StructureBiomeMode>? SelectedMode { get; set; }
 
@@ -66,9 +69,9 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
 
     public IReadOnlyList<ComboChoice<StructureBiomeMode>> Modes { get; } =
     [
-        new() { Display = "Its point in a chosen biome", Value = StructureBiomeMode.Center },
-        new() { Display = "Any piece in a chosen biome", Value = StructureBiomeMode.AnyPiece },
-        new() { Display = "Entire structure within chosen biomes", Value = StructureBiomeMode.EntireStructure },
+        new() { Display = "Its middle", Value = StructureBiomeMode.Center },
+        new() { Display = "Any part of it", Value = StructureBiomeMode.AnyPiece },
+        new() { Display = "All of it", Value = StructureBiomeMode.EntireStructure },
     ];
 
     protected override string FileName { get; } = "structures.csv";
@@ -80,6 +83,7 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
     private readonly IStructureDescriptionService _descriptions;
     private readonly WorldSession _session;
     private readonly MapViewModel _map;
+    private readonly Dictionary<Dimension, BiomePickerViewModel> _pickers;
     private readonly HashSet<StructureType> _chosen = [];
     private bool _isChosenHere;
 
@@ -97,16 +101,12 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
         SelectedQuadType = QuadTypes[0];
         SelectedQuadQuality = QuadQualities[^1];
         SelectedMode = Modes[0];
-        ShowPicker();
+        _pickers = DimensionChoices.Create(styleService).ToDictionary(choice => choice.Value, choice => new BiomePickerViewModel(BiomeSet.Empty, choice.Value, session.Version, [choice], biomeCatalog, styleService));
+        Picker = _pickers[session.Dimension];
         ChooseTheMapsStructures();
         session.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName == nameof(WorldSession.Version))
-            {
-                ShowTypes();
-                Picker.ShowVersion(_session.Version);
-            }
-            else if (args.PropertyName == nameof(WorldSession.Dimension))
+            if (args.PropertyName is nameof(WorldSession.Version) or nameof(WorldSession.Dimension))
             {
                 ShowTypes();
                 ShowPicker();
@@ -119,34 +119,36 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
         };
     }
 
-    /// <summary>Makes the biome picker over the dimension the structures generate in, which is the one the map shows.</summary>
-    private void ShowPicker()
-        => Picker = new BiomePickerViewModel(BiomeSet.Empty, _session.Dimension, _session.Version, DimensionChoices.Create(_styleService), _biomeCatalog, _styleService, () => { }) { IsDimensionLocked = true };
-
     protected override async Task<AnalysisResult> AnalyseAsync(AnalysisView view, IProgress<double> progress, CancellationToken cancellationToken)
     {
         var worlds = Scope.GetWorlds(Dimension.Overworld);
         var (area, reference) = (view.Area, view.Reference);
-        var biomes = Picker.Chosen;
-        var mode = SelectedMode?.Value ?? StructureBiomeMode.Center;
-        StructureListRequest[] structures = [.. worlds.SelectMany(world => ChosenTypesOf(world.Version, view).Select(type => new StructureListRequest(world, type, area, reference, Describe, biomes, mode)))];
+        var biomeFilter = CreateBiomeFilter();
+        StructureListRequest[] structures = [.. worlds.SelectMany(world => ChosenTypesOf(world.Version, view).Select(type => new StructureListRequest(world, type, area, reference, Describe, biomeFilter)))];
         QuadListRequest[] quads = ListQuads && SelectedQuadType is { } quadType && view.Dimension == Dimension.Overworld
-            ? [.. worlds.Where(world => _analysis.FindQuadProblems(quadType.Value, world.Version, area).Count == 0).Select(world => new QuadListRequest(world, quadType.Value, area, reference, SelectedQuadQuality?.Value ?? QuadQuality.Barely))]
+            ? [.. worlds.Where(world => _analysis.FindQuadProblems(quadType.Value, world.Version, area).Count == 0).Select(world => new QuadListRequest(world, quadType.Value, area, reference, SelectedQuadQuality?.Value ?? QuadQuality.Barely, biomeFilter))]
             : [];
         if (structures.Length == 0 && quads.Length == 0)
             throw new InvalidOperationException("Choose at least one structure of this version and dimension; zoom in if the map shows too much for it.");
 
         var listings = await _analysis.ListStructuresAsync(structures, progress, cancellationToken);
         var quadListings = await _analysis.ListQuadsAsync(quads, cancellationToken: cancellationToken);
-        var filtering = !biomes.IsEmpty;
-        List<(WorldKey World, AnalysisRow Row, string[] Fields)> entries = [.. CreateEntries(structures, listings, filtering), .. CreateEntries(quads, quadListings, filtering)];
+        List<(WorldKey World, AnalysisRow Row, string[] Fields)> entries = [.. CreateEntries(structures, listings), .. CreateEntries(quads, quadListings)];
         var multipleSeeds = worlds.Count > 1;
 
-        var header = filtering ? new[] { "Seed", "Structure", "X", "Z", "Distance", "Details", "Biomes" } : new[] { "Seed", "Structure", "X", "Z", "Distance", "Details" };
-        var table = new CsvTable(header);
+        var table = new CsvTable("Seed", "Structure", "X", "Z", "Distance", "Details", "Biomes");
         foreach (var entry in entries)
             table.Add(entry.Fields);
         return new AnalysisResult([.. entries.Select(entry => multipleSeeds ? entry.Row with { Title = Format($"{entry.Row.Title} · seed {entry.World.Seed}") } : entry.Row)], table, Format($"Found {SearchProgressText.Count(entries.Count, "structure")} in {SearchProgressText.Count(worlds.Count, "seed")}."));
+    }
+
+    private StructureBiomeFilter? CreateBiomeFilter()
+    {
+        if (!FilterBiomes)
+            return null;
+        if (Picker.Chosen.IsEmpty)
+            throw new InvalidOperationException("Choose at least one biome for the structures to lie in.");
+        return new StructureBiomeFilter(Picker.Chosen, SelectedMode?.Value ?? StructureBiomeMode.Center);
     }
 
     private IEnumerable<StructureType> ChosenTypesOf(McVersion version, AnalysisView view)
@@ -156,51 +158,54 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
     }
 
     /// <summary>The structures of each world, nearest first over all types.</summary>
-    private IEnumerable<(WorldKey, AnalysisRow, string[])> CreateEntries(IReadOnlyList<StructureListRequest> requests, IReadOnlyList<StructureListing> listings, bool filtering)
+    private IEnumerable<(WorldKey, AnalysisRow, string[])> CreateEntries(IReadOnlyList<StructureListRequest> requests, IReadOnlyList<StructureListing> listings)
         => requests.Zip(listings)
             .SelectMany(pair => pair.Second.Entries.Select(entry => (Request: pair.First, pair.Second.Dimension, Entry: entry)))
             .GroupBy(item => item.Request.World)
             .SelectMany(group => group.OrderBy(item => item.Entry.Position.SquaredDistanceTo(item.Request.Reference)))
-            .Select(item => CreateEntry(item.Request, item.Dimension, item.Entry, filtering));
+            .Select(item => CreateEntry(item.Request, item.Dimension, item.Entry));
 
     /// <summary>A structure as a line that opens the dimension the structure generates in.</summary>
-    private (WorldKey, AnalysisRow, string[]) CreateEntry(StructureListRequest request, Dimension dimension, StructureEntry entry, bool filtering)
+    private (WorldKey, AnalysisRow, string[]) CreateEntry(StructureListRequest request, Dimension dimension, StructureEntry entry)
     {
         var name = _structureCatalog.GetInfo(request.Type).Name;
         var details = entry.Details is { } known ? string.Join(", ", _descriptions.Describe(known, request.World.Version)) : string.Empty;
-        var position = DescribePosition(entry.Position, request.Reference);
+        var biomes = DescribeBiomes(entry.Biomes, request.World.Version);
         var pick = MapSelection.ForStructure(name, _styleService.GetStructureMarker(request.Type), entry.Position, request.Type, BlockPosText.ToDistance(request.Reference, entry.Position));
-        var row = new AnalysisRow(name, details.Length > 0 ? $"{position} · {details}" : position, request.World with { Dimension = dimension }, entry.Position, pick);
-        var fields = new List<string> { Format($"{request.World.Seed}"), name, Format($"{entry.Position.X}"), Format($"{entry.Position.Z}"), Format($"{entry.Position.DistanceTo(request.Reference):0.#}"), details };
-        if (filtering)
-            fields.Add(DescribeBiomes(entry.Biomes, request.World.Version));
-        return (request.World, row, [.. fields]);
+        var row = new AnalysisRow(name, DescribeLine(DescribePosition(entry.Position, request.Reference), biomes, details), request.World with { Dimension = dimension }, entry.Position, pick);
+        return (request.World, row, [Format($"{request.World.Seed}"), name, Format($"{entry.Position.X}"), Format($"{entry.Position.Z}"), Format($"{entry.Position.DistanceTo(request.Reference):0.#}"), details, biomes]);
     }
 
-    private IEnumerable<(WorldKey, AnalysisRow, string[])> CreateEntries(IReadOnlyList<QuadListRequest> requests, IReadOnlyList<QuadListing> listings, bool filtering)
-        => requests.Zip(listings).SelectMany(pair => pair.Second.Entries.Select(entry => CreateEntry(pair.First, entry, filtering)));
+    private IEnumerable<(WorldKey, AnalysisRow, string[])> CreateEntries(IReadOnlyList<QuadListRequest> requests, IReadOnlyList<QuadListing> listings)
+        => requests.Zip(listings).SelectMany(pair => pair.Second.Entries.Select(entry => CreateEntry(pair.First, entry)));
 
-    private (WorldKey, AnalysisRow, string[]) CreateEntry(QuadListRequest request, QuadEntry entry, bool filtering)
+    private (WorldKey, AnalysisRow, string[]) CreateEntry(QuadListRequest request, QuadEntry entry)
     {
         var name = Format($"Quad of {_structureCatalog.GetInfo(request.Type).Name.ToLowerInvariant()}s");
         var quality = QuadChoices.Qualities.FirstOrDefault(choice => choice.Value == entry.Quality)?.Display ?? entry.Quality.ToString();
         var details = Format($"{quality} · {entry.Generating} of 4 generate");
-        var row = new AnalysisRow(name, $"middle {DescribePosition(entry.Middle, request.Reference)} · {details}", request.World, entry.Middle);
-        var fields = new List<string> { Format($"{request.World.Seed}"), name, Format($"{entry.Middle.X}"), Format($"{entry.Middle.Z}"), Format($"{entry.Middle.DistanceTo(request.Reference):0.#}"), details };
-        if (filtering)
-            fields.Add(string.Empty);
-        return (request.World, row, [.. fields]);
+        var biomes = DescribeBiomes(entry.Biomes, request.World.Version);
+        var row = new AnalysisRow(name, DescribeLine($"middle {DescribePosition(entry.Middle, request.Reference)}", biomes, details), request.World, entry.Middle);
+        return (request.World, row, [Format($"{request.World.Seed}"), name, Format($"{entry.Middle.X}"), Format($"{entry.Middle.Z}"), Format($"{entry.Middle.DistanceTo(request.Reference):0.#}"), details, biomes]);
     }
 
-    /// <summary>Names the biomes a structure meets, so the CSV says which of them it reaches into.</summary>
     private string DescribeBiomes(BiomeSet biomes, McVersion version)
-        => string.Join(", ", biomes.ToArray().Select(biome => _biomeCatalog.GetDisplayName(version, biome) ?? Format($"Biome {biome}")));
+        => string.Join(", ", biomes.ToArray().Select(biome => _biomeCatalog.GetDisplayName(version, biome)).Order(StringComparer.Ordinal));
+
+    private static string DescribeLine(string position, string biomes, string details)
+        => string.Join(" · ", new[] { position, biomes.Length > 0 ? $"in {biomes}" : string.Empty, details }.Where(part => part.Length > 0));
 
     private void ShowTypes()
     {
         Types.Clear();
         foreach (var info in _structureCatalog.GetAvailable(_session.Version, _session.Dimension))
             Types.Add(new MarkerToggleViewModel(info.Name, _styleService.GetStructureMarker(info.Type), _chosen.Contains(info.Type), isChosen => Choose(info.Type, isChosen)));
+    }
+
+    private void ShowPicker()
+    {
+        Picker = _pickers[_session.Dimension];
+        Picker.ShowVersion(_session.Version);
     }
 
     /// <summary>Chooses the structures the map shows, which load after this tab is made, until types are chosen here.</summary>

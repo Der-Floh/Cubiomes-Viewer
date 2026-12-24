@@ -1,4 +1,5 @@
 using Cubiomes_Viewer.Engine.Data.Analysis;
+using Cubiomes_Viewer.Engine.Data.Biomes;
 using Cubiomes_Viewer.Engine.Data.Compute;
 using Cubiomes_Viewer.Engine.Data.Structures;
 using Cubiomes_Viewer.Engine.Data.Worlds;
@@ -10,7 +11,7 @@ using Cubiomes_Viewer.Engine.Service.WorldGenServ;
 namespace Cubiomes_Viewer.Engine.Service.AnalysisServ;
 
 /// <summary>Lists the quads of a structure type whose middle lies in an area, with how many of the four the biomes let generate.</summary>
-public sealed class QuadListJobHandler(IQuadFinder quadFinder, IStructureFinder structureFinder) : IJobHandler<QuadListJob, QuadListing>
+public sealed class QuadListJobHandler(IQuadFinder quadFinder, IStructureFinder structureFinder, IStructureBiomeService structureBiomes) : IJobHandler<QuadListJob, QuadListing>
 {
     public QuadListing Handle(QuadListJob job, IWorkerContext context, CancellationToken cancellationToken)
     {
@@ -34,8 +35,8 @@ public sealed class QuadListJobHandler(IQuadFinder quadFinder, IStructureFinder 
                 continue;
 
             var middle = BlockPos.MiddleOf(positions);
-            if (request.Area.Contains(request.Reference, middle))
-                entries.Add(new QuadEntry(quad.Quality, middle, positions.ToArray(), CountGenerating(generator, request.Type, positions)));
+            if (request.Area.Contains(request.Reference, middle) && CreateEntry(request, generator, quad.Quality, middle, positions.ToArray()) is { } entry)
+                entries.Add(entry);
         }
 
         return new QuadListing { Type = request.Type, Entries = [.. entries.OrderBy(entry => entry.Quality).ThenBy(entry => entry.Middle.SquaredDistanceTo(request.Reference))] };
@@ -52,12 +53,17 @@ public sealed class QuadListJobHandler(IQuadFinder quadFinder, IStructureFinder 
         return quads.AsSpan(0, count);
     }
 
-    private static int CountGenerating(IWorldGenerator generator, StructureType type, ReadOnlySpan<BlockPos> positions)
+    /// <returns><see langword="null"/> when the biome filter leaves the quad out.</returns>
+    private QuadEntry? CreateEntry(QuadListRequest request, IWorldGenerator generator, QuadQuality quality, BlockPos middle, BlockPos[] structures)
     {
-        var generating = 0;
-        foreach (var position in positions)
-            generating += generator.CanGenerateStructure(type, position) ? 1 : 0;
-        return generating;
+        BlockPos[] generating = [.. structures.Where(position => generator.CanGenerateStructure(request.Type, position))];
+        if (request.BiomeFilter is not { } filter)
+            return new QuadEntry(quality, middle, structures, generating.Length);
+
+        var biomes = generating
+            .Select(position => structureBiomes.Find(generator, generator.DescribeStructure(request.Type, position), filter.Mode))
+            .Aggregate(BiomeSet.Empty, (found, next) => found.Union(next));
+        return filter.IsMetBy(biomes) ? new QuadEntry(quality, middle, structures, generating.Length, biomes) : null;
     }
 
     private static int FloorDivide(int value, int divisor) => (int)Math.Floor(value / (double)divisor);

@@ -117,6 +117,7 @@ public sealed class SearchPanelViewTests : IDisposable
 
         Assert.Contains(biome.Picker.Biomes.First(), shown);
         Assert.Contains(patch.Picker.Biomes.First(), shown);
+        Assert.Equal([biome.Picker, patch.Picker], FindAll<ComboBox>().Select(box => box.DataContext).OfType<BiomePickerViewModel>());
     }
 
     [AvaloniaFact]

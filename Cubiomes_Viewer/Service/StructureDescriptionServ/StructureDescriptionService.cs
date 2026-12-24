@@ -115,11 +115,9 @@ public sealed class StructureDescriptionService : IStructureDescriptionService
             yield return Count(pieces.Count(piece => piece.Type == StrongholdPiece.Library), "library", "libraries");
             var portalRoom = Array.FindIndex(pieces, piece => piece.Type == StrongholdPiece.PortalRoom);
             if (portalRoom >= 0)
-                yield return $"Portal room at {BlockPosText.ToBlock(GetMiddle(pieces[portalRoom].Box))}";
+                yield return $"Portal room at {BlockPosText.ToBlock(pieces[portalRoom].Box.GetMiddle())}";
         }
     }
-
-    private static BlockPos GetMiddle(BlockBox box) => new((box.MinX + box.MaxX) / 2, (box.MinZ + box.MaxZ) / 2);
 
     private static string Count(int count, string noun) => Count(count, noun, noun + "s");
 

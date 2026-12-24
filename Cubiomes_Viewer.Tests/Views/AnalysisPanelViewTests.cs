@@ -60,6 +60,38 @@ public sealed class AnalysisPanelViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void OnlyInChosenBiomes_Ticked_ShowsTheBiomesWithTheirFilterButNoDimension()
+    {
+        _panel.SelectedTabIndex = 1;
+        HeadlessInput.Render();
+        var structures = Assert.IsType<StructureAnalysisViewModel>(_panel.SelectedTab);
+        var shownBefore = FindAll<BiomePickerView>().Any();
+
+        HeadlessInput.Click(FindAll<CheckBox>().Single(box => Equals(box.Content, structures.BiomesLabel)));
+        FindAll<TextBox>().Single(box => box.DataContext == structures.Picker).Text = "desert";
+        HeadlessInput.Render();
+
+        Assert.False(shownBefore);
+        Assert.Equal(["Desert", "Desert Hills", "Desert Lakes"], FindAll<CheckBox>().Select(box => box.DataContext).OfType<BiomeToggleViewModel>().Select(biome => biome.Name));
+        Assert.DoesNotContain(FindAll<ComboBox>(), box => box.DataContext == structures.Picker);
+        Assert.Contains(FindAll<ComboBox>(), box => ReferenceEquals(box.ItemsSource, structures.Modes));
+    }
+
+    [AvaloniaFact]
+    public void OnlyInChosenBiomes_LabelOverTheEdgeOfTheFilter_IsNotCutOff()
+    {
+        _panel.SelectedTabIndex = 1;
+        var structures = Assert.IsType<StructureAnalysisViewModel>(_panel.SelectedTab);
+        structures.FilterBiomes = true;
+        HeadlessInput.Render();
+
+        var label = FindAll<TextBlock>().Single(text => text.DataContext == structures.Picker && text.Text == structures.Picker.BiomesLabel);
+
+        var shown = Assert.NotNull(label.GetTransformedBounds());
+        Assert.True(shown.Clip.Contains(shown.Bounds.TransformToAABB(shown.Transform)));
+    }
+
+    [AvaloniaFact]
     public async Task Results_AfterARun_AreListedAsLines()
     {
         var map = _services.GetRequiredService<MapViewModel>();

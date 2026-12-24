@@ -15,8 +15,5 @@ public sealed class StructureListing
     public required StructureEntry[] Entries { get; init; }
 }
 
-/// <summary>
-/// One structure: where it is, and when it was asked for, its details. <see cref="Biomes"/> holds the biomes the structure's
-/// extent meets, when a biome filter was asked for; it is empty otherwise.
-/// </summary>
+/// <summary>One structure: where it is and, when they were asked for, its details and the biomes a biome filter kept it for.</summary>
 public sealed record StructureEntry(BlockPos Position, StructureDetails? Details, BiomeSet Biomes = default);

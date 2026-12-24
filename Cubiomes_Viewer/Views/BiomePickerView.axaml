@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="using:Cubiomes_Viewer.Controls"
+             xmlns:vm="using:Cubiomes_Viewer.ViewModels"
+             xmlns:views="using:Cubiomes_Viewer.Views"
+             mc:Ignorable="d" d:DesignWidth="320" d:DesignHeight="360"
+             x:Class="Cubiomes_Viewer.Views.BiomePickerView"
+             x:DataType="vm:BiomePickerViewModel"
+             ClipToBounds="False">
+
+    <UserControl.DataTemplates>
+        <DataTemplate x:DataType="vm:BiomeToggleViewModel">
+            <CheckBox IsChecked="{Binding IsChecked}">
+                <StackPanel Classes="marker-label">
+                    <views:MarkerBadgeView DataContext="{Binding Marker}"/>
+                    <TextBlock Text="{Binding Name}"/>
+                </StackPanel>
+            </CheckBox>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <StackPanel Classes="form">
+        <controls:LabeledField Label="{Binding DimensionLabel}" IsVisible="{Binding CanChooseDimension}">
+            <ComboBox Classes="fill" ItemsSource="{Binding Dimensions}" SelectedItem="{Binding SelectedDimension}"/>
+        </controls:LabeledField>
+        <controls:LabeledField Label="{Binding BiomesLabel}">
+            <TextBox Text="{Binding Filter}" PlaceholderText="{Binding FilterPlaceholder}"/>
+        </controls:LabeledField>
+        <Border Classes="choice-list">
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Biomes}"/>
+            </ScrollViewer>
+        </Border>
+        <TextBlock Classes="damp" Text="{Binding ChosenText}"/>
+    </StackPanel>
+
+</UserControl>

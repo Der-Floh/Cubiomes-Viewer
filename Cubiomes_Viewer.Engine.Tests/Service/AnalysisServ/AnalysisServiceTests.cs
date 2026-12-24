@@ -1,4 +1,5 @@
 using Cubiomes_Viewer.Engine.Data.Analysis;
+using Cubiomes_Viewer.Engine.Data.Biomes;
 using Cubiomes_Viewer.Engine.Data.Search;
 using Cubiomes_Viewer.Engine.Data.Settings;
 using Cubiomes_Viewer.Engine.Data.Structures;
@@ -19,7 +20,12 @@ namespace Cubiomes_Viewer.Engine.Tests.Service.AnalysisServ;
 public sealed class AnalysisServiceTests : IDisposable
 {
     private const ulong IdealLowBits = 0x43f18;
+    private const long SeedWithThreeHutsOfAQuad = 778_875_534_209;
     private const int AroundTheOrigin = -1;
+    private const int Desert = 2;
+    private const int Swamp = 6;
+    private const int SoulSandValley = 170;
+    private const int CrimsonForest = 171;
     private static readonly BlockPos _reference = new(-700, 1300);
 
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "cubiomes-viewer-tests", Guid.NewGuid().ToString("N"));
@@ -101,6 +107,43 @@ public sealed class AnalysisServiceTests : IDisposable
             Assert.Equal(details.Variant, entry.Details.Variant);
             Assert.Equal(details.Pieces.Length, entry.Details.Pieces.Length);
         });
+    }
+
+    [Theory]
+    [InlineData(StructureBiomeMode.Center)]
+    [InlineData(StructureBiomeMode.AnyPiece)]
+    [InlineData(StructureBiomeMode.EntireStructure)]
+    public async Task ListStructuresAsync_WithABiomeFilter_KeepsTheStructuresThatMeetItWithTheirBiomes(StructureBiomeMode mode)
+    {
+        var world = new WorldKey(77, McVersion.V1_16_5, Dimension.Nether, new SearchDefinition().Flags);
+        var request = new StructureListRequest(world, StructureType.Fortress, SearchArea.Square(6000), _reference, Describe: true);
+        var filter = new StructureBiomeFilter(BiomeSet.Of(SoulSandValley, CrimsonForest), mode);
+        var structureBiomes = _services.GetRequiredService<IStructureBiomeService>();
+        var generator = _bench.GetGenerator(world.Version, world.Seed, world.Dimension);
+
+        var listings = await _analysis.ListStructuresAsync([request, request with { BiomeFilter = filter }, request with { BiomeFilter = filter, Describe = false }], cancellationToken: TestContext.Current.CancellationToken);
+
+        var all = listings[0].Entries;
+        var expected = all.Select(entry => (entry.Position, Biomes: structureBiomes.Find(generator, entry.Details!, mode))).Where(entry => filter.IsMetBy(entry.Biomes)).ToList();
+        Assert.InRange(expected.Count, 1, all.Length - 1);
+        Assert.Equal(expected, listings[1].Entries.Select(entry => (entry.Position, entry.Biomes)));
+        Assert.Equal(expected, listings[2].Entries.Select(entry => (entry.Position, entry.Biomes)));
+        Assert.All(all, entry => Assert.True(entry.Biomes.IsEmpty));
+        Assert.All(listings[1].Entries, entry => Assert.NotNull(entry.Details));
+        Assert.All(listings[2].Entries, entry => Assert.Null(entry.Details));
+    }
+
+    [Fact]
+    public async Task ListQuadsAsync_WithABiomeFilter_KeepsTheQuadWhoseHutsMeetIt()
+    {
+        var world = new WorldKey(SeedWithThreeHutsOfAQuad, McVersion.V1_16_5, Dimension.Overworld, new SearchDefinition().Flags);
+        var request = new QuadListRequest(world, StructureType.SwampHut, SearchArea.Square(2048), new BlockPos(0, 0));
+
+        var listings = await _analysis.ListQuadsAsync([request, .. new[] { Swamp, Desert }.Select(biome => request with { BiomeFilter = new StructureBiomeFilter(BiomeSet.Of(biome), StructureBiomeMode.Center) })], cancellationToken: TestContext.Current.CancellationToken);
+
+        Assert.Equal((3, BiomeSet.Empty), Assert.Single(listings[0].Entries.Select(quad => (quad.Generating, quad.Biomes))));
+        Assert.Equal((3, BiomeSet.Of(Swamp)), Assert.Single(listings[1].Entries.Select(quad => (quad.Generating, quad.Biomes))));
+        Assert.Empty(listings[2].Entries);
     }
 
     [Fact]
