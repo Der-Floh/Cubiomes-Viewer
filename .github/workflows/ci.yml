@@ -1,6 +1,7 @@
 name: CI
 
-# Pushes run only for main, so a pull request runs once. The web, Android and macOS builds run only for a release.
+# Pushes run only for main, so a pull request runs once. The Android and macOS builds run only for a release. The web build
+# also runs for Dependabot's pull requests, as these merge by themselves and some updates break nothing but the web version.
 on:
   push:
     branches: [main]
@@ -50,6 +51,29 @@ jobs:
       - name: Test UI
         if: runner.os == 'Windows'
         run: dotnet test Cubiomes_Viewer.Tests -c Release -clp:ForceConsoleColor
+
+  browser:
+    name: Publish web
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+
+      - name: Install wasm-tools
+        run: dotnet workload install wasm-tools
+
+      - name: Publish
+        run: dotnet publish Cubiomes_Viewer.Browser -c Release -o publish-output -clp:ForceConsoleColor
+
+      - name: Check the worker was published with the app
+        run: test -f publish-output/wwwroot/worker/worker.js
 
   aot:
     name: AOT ${{ matrix.runtime }}
@@ -101,7 +125,7 @@ jobs:
         run: '"$RUNNER_TEMP/aot/cli/cubiomes-viewer-cli" --selftest'
 
   automerge:
-    needs: [test, aot]
+    needs: [test, browser, aot]
     permissions:
       contents: write
       pull-requests: write
