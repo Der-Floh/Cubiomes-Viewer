@@ -11,7 +11,7 @@ using Cubiomes_Viewer.Service.MapStyleServ;
 
 namespace Cubiomes_Viewer.ViewModels;
 
-/// <summary>Picks biomes of one dimension from a list that can be filtered, for the conditions that look for biomes.</summary>
+/// <summary>Picks biomes of one dimension from a list that can be filtered, for whatever looks for biomes.</summary>
 public sealed partial class BiomePickerViewModel : ObservableObject
 {
     private const int NamedBiomes = 3;
@@ -31,6 +31,8 @@ public sealed partial class BiomePickerViewModel : ObservableObject
 
     public IReadOnlyList<DimensionChoice> Dimensions { get; }
 
+    public bool CanChooseDimension => Dimensions.Count > 1;
+
     /// <summary>The biomes of the dimension that match the filter, together with the chosen ones even when the version lacks them.</summary>
     public ObservableCollection<BiomeToggleViewModel> Biomes { get; } = [];
 
@@ -40,13 +42,13 @@ public sealed partial class BiomePickerViewModel : ObservableObject
 
     private readonly IBiomeCatalog _catalog;
     private readonly IMapStyleService _styleService;
-    private readonly Action _changed;
+    private readonly Action? _changed;
     private readonly List<BiomeToggleViewModel> _allBiomes = [];
     private McVersion _version;
     private bool _isShowing;
 
     public BiomePickerViewModel(BiomeSet chosen, Dimension dimension, McVersion version, IReadOnlyList<DimensionChoice> dimensions, IBiomeCatalog catalog, IMapStyleService styleService,
-        Action changed)
+        Action? changed = null)
     {
         Dimensions = dimensions;
         _catalog = catalog;
@@ -86,7 +88,7 @@ public sealed partial class BiomePickerViewModel : ObservableObject
 
         Chosen = BiomeSet.Of([.. Chosen.ToArray().Where(biome => _catalog.Generates(_version, value.Value, biome))]);
         Show(ShowBiomes);
-        _changed();
+        _changed?.Invoke();
     }
 
     partial void OnFilterChanged(string value) => ShowFilteredBiomes();
@@ -115,7 +117,7 @@ public sealed partial class BiomePickerViewModel : ObservableObject
         Chosen = biome.IsChecked ? Chosen.With(biome.Biome) : Chosen.Without(biome.Biome);
         ShowChosen();
         if (!_isShowing)
-            _changed();
+            _changed?.Invoke();
     }
 
     private void ShowChosen()

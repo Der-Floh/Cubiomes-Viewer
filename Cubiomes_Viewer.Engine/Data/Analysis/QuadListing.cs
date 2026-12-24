@@ -1,3 +1,4 @@
+using Cubiomes_Viewer.Engine.Data.Biomes;
 using Cubiomes_Viewer.Engine.Data.Structures;
 using Cubiomes_Viewer.Engine.Data.Worlds;
 
@@ -12,7 +13,7 @@ public sealed class QuadListing
 }
 
 /// <summary>
-/// Four structures in range of one point: how close they are, their middle, where each attempts to generate, and how
-/// many of them the biomes let generate.
+/// Four structures in range of one point: how close they are, their middle, where each attempts to generate, how many of
+/// them the biomes let generate and, when it was asked for, the biomes a biome filter kept the quad for.
 /// </summary>
-public sealed record QuadEntry(QuadQuality Quality, BlockPos Middle, BlockPos[] Structures, int Generating);
+public sealed record QuadEntry(QuadQuality Quality, BlockPos Middle, BlockPos[] Structures, int Generating, BiomeSet Biomes = default);

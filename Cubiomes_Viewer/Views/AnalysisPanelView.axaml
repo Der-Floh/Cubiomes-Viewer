@@ -69,6 +69,15 @@
                         <ComboBox Classes="fill" ItemsSource="{Binding QuadQualities}" SelectedItem="{Binding SelectedQuadQuality}"/>
                     </controls:LabeledField>
                 </StackPanel>
+                <CheckBox Content="{Binding BiomesLabel}" IsChecked="{Binding FilterBiomes}"/>
+                <StackPanel Classes="form" IsVisible="{Binding FilterBiomes}">
+                    <views:BiomePickerView DataContext="{Binding Picker}"/>
+                    <controls:InfoHint Text="{Binding ModeHint}">
+                        <controls:LabeledField Label="{Binding ModeLabel}">
+                            <ComboBox Classes="fill" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}"/>
+                        </controls:LabeledField>
+                    </controls:InfoHint>
+                </StackPanel>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AnalysisResultsTemplate}"/>
             </StackPanel>
         </DataTemplate>

@@ -1,3 +1,4 @@
+using Cubiomes_Viewer.Engine.Data.Biomes;
 using Cubiomes_Viewer.Engine.Data.Structures;
 using Cubiomes_Viewer.Engine.Data.Worlds;
 
@@ -14,5 +15,5 @@ public sealed class StructureListing
     public required StructureEntry[] Entries { get; init; }
 }
 
-/// <summary>One structure: where it is and, when it was asked for, its details.</summary>
-public sealed record StructureEntry(BlockPos Position, StructureDetails? Details);
+/// <summary>One structure: where it is and, when they were asked for, its details and the biomes a biome filter kept it for.</summary>
+public sealed record StructureEntry(BlockPos Position, StructureDetails? Details, BiomeSet Biomes = default);

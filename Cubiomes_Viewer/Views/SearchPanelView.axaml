@@ -61,35 +61,9 @@
             </StackPanel>
         </DataTemplate>
 
-        <DataTemplate x:DataType="vm:BiomeToggleViewModel">
-            <CheckBox IsChecked="{Binding IsChecked}">
-                <StackPanel Classes="marker-label">
-                    <views:MarkerBadgeView DataContext="{Binding Marker}"/>
-                    <TextBlock Text="{Binding Name}"/>
-                </StackPanel>
-            </CheckBox>
-        </DataTemplate>
-
-        <DataTemplate x:DataType="vm:BiomePickerViewModel">
-            <StackPanel Classes="form">
-                <controls:LabeledField Label="{Binding DimensionLabel}">
-                    <ComboBox Classes="fill" ItemsSource="{Binding Dimensions}" SelectedItem="{Binding SelectedDimension}"/>
-                </controls:LabeledField>
-                <controls:LabeledField Label="{Binding BiomesLabel}">
-                    <TextBox Text="{Binding Filter}" PlaceholderText="{Binding FilterPlaceholder}"/>
-                </controls:LabeledField>
-                <Border Classes="choice-list">
-                    <ScrollViewer>
-                        <ItemsControl ItemsSource="{Binding Biomes}"/>
-                    </ScrollViewer>
-                </Border>
-                <TextBlock Classes="damp" Text="{Binding ChosenText}"/>
-            </StackPanel>
-        </DataTemplate>
-
         <DataTemplate x:DataType="vm:BiomePatchFieldsViewModel">
             <StackPanel Classes="form">
-                <ContentControl Content="{Binding Picker}"/>
+                <views:BiomePickerView DataContext="{Binding Picker}"/>
                 <controls:InfoHint Text="{Binding PatchHint}">
                     <controls:LabeledField Label="{Binding MinChunksLabel}">
                         <NumericUpDown Value="{Binding MinChunks}" Minimum="{Binding MinChunksMinimum}" Maximum="{Binding MinChunksMaximum}" Increment="10" FormatString="0"/>
@@ -106,7 +80,7 @@
 
         <DataTemplate x:DataType="vm:BiomeFieldsViewModel">
             <StackPanel Classes="form">
-                <ContentControl Content="{Binding Picker}"/>
+                <views:BiomePickerView DataContext="{Binding Picker}"/>
                 <controls:LabeledField Label="{Binding MatchLabel}">
                     <ComboBox Classes="fill" ItemsSource="{Binding Matches}" SelectedItem="{Binding SelectedMatch}"/>
                 </controls:LabeledField>

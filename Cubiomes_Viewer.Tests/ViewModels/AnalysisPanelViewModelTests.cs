@@ -214,6 +214,71 @@ public sealed class AnalysisPanelViewModelTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Structures_OnlyInChosenBiomes_AreListedAndSavedWithTheirBiomes()
+    {
+        ChooseStructures("Village");
+        ShowMap(blocksPerPixel: 8);
+        await Structures.RunCommand.ExecuteAsync(null);
+        var everywhere = Structures.Rows.Count;
+
+        ChooseBiomes("Desert", "Savanna");
+        await Structures.RunCommand.ExecuteAsync(null);
+        await Structures.SaveCommand.ExecuteAsync(null);
+
+        Assert.Empty(Notifications.Errors);
+        Assert.InRange(Structures.Rows.Count, 1, everywhere - 1);
+        Assert.All(Structures.Rows, row => Assert.Matches(" · in (Desert · Desert|Savanna · Savanna) village, ", row.Detail));
+        var lines = Assert.IsType<string>(Storage.SavedText).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal("Seed,Structure,X,Z,Distance,Details,Biomes", lines[0]);
+        Assert.Equal(Structures.Rows.Count + 1, lines.Length);
+        Assert.All(lines.Skip(1), line => Assert.Matches(",(Desert|Savanna)$", line));
+    }
+
+    [AvaloniaFact]
+    public async Task Structures_InEveryBiomeTheyGenerateIn_AreAllKeptAboveCaves()
+    {
+        _session.Version = McVersion.V1_21_3;
+        _session.Seed = 262;
+        ChooseStructures("Woodland mansion");
+        ShowMap(blocksPerPixel: 32);
+        await Structures.RunCommand.ExecuteAsync(null);
+        var mansions = Structures.Rows.Select(row => row.Position).ToList();
+
+        ChooseBiomes("Dark Forest");
+        await Structures.RunCommand.ExecuteAsync(null);
+
+        Assert.Equal(19, mansions.Count);
+        Assert.Equal(mansions, Structures.Rows.Select(row => row.Position));
+    }
+
+    [AvaloniaFact]
+    public async Task Structures_OnlyInChosenBiomesWithNoneChosen_SayWhy()
+    {
+        ChooseBiomes();
+
+        await Structures.RunCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Choose at least one biome for the structures to lie in."], Notifications.Errors);
+    }
+
+    [AvaloniaFact]
+    public void Structures_BiomesOfADimension_StayChosenWhileTheMapShowsAnother()
+    {
+        ChooseBiomes("Desert");
+
+        _session.Dimension = Dimension.Nether;
+        var inTheNether = (Offered: Structures.Picker.Biomes.Select(biome => biome.Name).ToList(), Chosen: Structures.Picker.Chosen);
+        ChooseBiomes("Soul Sand Valley");
+        _session.Version = McVersion.V1_21_3;
+        _session.Dimension = Dimension.Overworld;
+
+        Assert.Equal(["Basalt Deltas", "Crimson Forest", "Nether Wastes", "Soul Sand Valley", "Warped Forest"], inTheNether.Offered);
+        Assert.True(inTheNether.Chosen.IsEmpty);
+        Assert.Equal(["Desert"], Structures.Picker.Biomes.Where(biome => biome.IsChecked).Select(biome => biome.Name));
+        Assert.Contains(Structures.Picker.Biomes, biome => biome.Name == "Cherry Grove");
+    }
+
+    [AvaloniaFact]
     public void Structures_UntilChosenInTheTab_AreTheOnesOnTheMap()
     {
         _map.VisibleStructures = new HashSet<StructureType> { StructureType.Village, StructureType.Monument };
@@ -376,6 +441,19 @@ public sealed class AnalysisPanelViewModelTests : IDisposable
         Assert.Equal("The found seeds (3)", _panel.Scope.SelectedSeeds.Display);
         Assert.Equal(search.Results, _panel.Scope.GetWorlds(Dimension.Overworld).Select(world => world.Seed));
         Assert.All(_panel.Scope.GetWorlds(Dimension.Overworld), world => Assert.Equal(McVersion.V1_12_2, world.Version));
+    }
+
+    private void ChooseStructures(params string[] names)
+    {
+        foreach (var toggle in Structures.Types)
+            toggle.IsChecked = names.Contains(toggle.Name);
+    }
+
+    private void ChooseBiomes(params string[] names)
+    {
+        Structures.FilterBiomes = true;
+        foreach (var biome in Structures.Picker.Biomes)
+            biome.IsChecked = names.Contains(biome.Name);
     }
 
     private void UseConditions(params SearchCondition[] conditions)

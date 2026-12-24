@@ -52,6 +52,32 @@ public sealed class BiomeSetTests
         => Assert.Throws<ArgumentOutOfRangeException>(() => BiomeSet.Empty.With(biome));
 
     [Fact]
+    public void Union_HoldsTheBiomesOfBothSets()
+    {
+        var union = BiomeSet.Of(4, 200).Union(BiomeSet.Of(200, 21));
+
+        Assert.Equal([4, 21, 200], union.ToArray());
+        Assert.Equal(BiomeSet.Of(4, 21, 200), union);
+        Assert.Equal(BiomeSet.Of(7), BiomeSet.Empty.Union(BiomeSet.Of(7)));
+    }
+
+    [Theory]
+    [InlineData(new[] { 4, 200 }, new[] { 200, 21 }, true)]
+    [InlineData(new[] { 4, 200 }, new[] { 21 }, false)]
+    [InlineData(new int[0], new[] { 21 }, false)]
+    [InlineData(new[] { 4 }, new int[0], false)]
+    public void Intersects_SharesAtLeastOneBiome(int[] first, int[] second, bool expected)
+        => Assert.Equal(expected, BiomeSet.Of(first).Intersects(BiomeSet.Of(second)));
+
+    [Theory]
+    [InlineData(new[] { 4, 200 }, new[] { 4, 200, 21 }, true)]
+    [InlineData(new[] { 4, 200 }, new[] { 4 }, false)]
+    [InlineData(new int[0], new[] { 4 }, true)]
+    [InlineData(new[] { 4 }, new int[0], false)]
+    public void IsSubsetOf_EveryBiomeIsInTheOther(int[] set, int[] other, bool expected)
+        => Assert.Equal(expected, BiomeSet.Of(set).IsSubsetOf(BiomeSet.Of(other)));
+
+    [Fact]
     public void Json_RoundTripsAsAnArrayOfIds()
     {
         var set = BiomeSet.Of(1, 129, 14);

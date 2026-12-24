@@ -117,7 +117,7 @@ public sealed class StructureHeightService : IStructureHeightService
         if (!generator.HasExactTerrain || details.Variant?.Box is not { } box)
             return EstimateSurface(generator, dimension, details, 0);
 
-        var surface = ReadSurface(generator, dimension, new BlockArea(box.MinX, box.MinZ, box.SizeX, box.SizeZ));
+        var surface = ReadSurface(generator, dimension, box.ToBlocks());
         var average = surface.Sum(height => height) / surface.Length;
         return generator.Version >= McVersion.V1_20_6 ? StructureHeight.At(average) : StructureHeight.Around(average);
     }
@@ -174,5 +174,5 @@ public sealed class StructureHeightService : IStructureHeightService
 
     /// <summary>The middle of the start piece, where the game reads the surface for most structures, or else the structure's position.</summary>
     private static BlockPos GetMiddle(StructureDetails details)
-        => details.Variant?.Box is { } box ? new BlockPos((box.MinX + box.MaxX) / 2, (box.MinZ + box.MaxZ) / 2) : details.Position;
+        => details.Variant?.Box?.GetMiddle() ?? details.Position;
 }

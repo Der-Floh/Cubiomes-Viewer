@@ -275,14 +275,17 @@ public sealed class CubiomesWorldGenerator : IWorldGenerator
 
     private static BlockBox? GetFirstPieceBox(BlockPos position, NativeVariant variant)
     {
-        if (variant.SizeX <= 0 || variant.SizeZ <= 0)
+        if (variant.SizeX == 0 || variant.SizeZ == 0)
             return null;
 
-        var minX = position.X + variant.X;
-        var minZ = position.Z + variant.Z;
+        var (minX, maxX) = GetBlocksAlong(position.X + variant.X, variant.SizeX);
+        var (minZ, maxZ) = GetBlocksAlong(position.Z + variant.Z, variant.SizeZ);
         var minY = variant.Y == UnknownHeight ? 0 : variant.Y;
-        return new BlockBox(minX, minY, minZ, minX + variant.SizeX - 1, minY + Math.Max(variant.SizeY, 1) - 1, minZ + variant.SizeZ - 1);
+        return new BlockBox(minX, minY, minZ, maxX, minY + Math.Max(variant.SizeY, 1) - 1, maxZ);
     }
+
+    /// <summary>The first and the last block along an axis. Ruined portals that are turned or mirrored run backwards from their start block, with a negative size.</summary>
+    private static (int First, int Last) GetBlocksAlong(int start, int size) => size > 0 ? (start, start + size - 1) : (start + size + 1, start);
 
     private unsafe StructurePiece[] FindPieces(StructureType type, BlockPos position)
     {

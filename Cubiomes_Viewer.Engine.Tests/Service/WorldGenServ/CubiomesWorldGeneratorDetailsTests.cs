@@ -15,6 +15,8 @@ public sealed class CubiomesWorldGeneratorDetailsTests
     private const int GatewayRingBlocks = 96;
     private static readonly BlockArea _area = new(-4096, -4096, 8192, 8192);
     private static readonly int[] _villageBiomes = [1, 2, 5, 12, 35];
+    private static readonly (int X, int Z)[] _portalTemplateSizes = [(6, 6), (9, 9), (8, 9), (8, 9), (10, 7), (5, 7), (9, 9), (14, 9), (10, 9), (12, 10)];
+    private static readonly (int X, int Z)[] _giantPortalTemplateSizes = [(11, 16), (11, 16), (16, 16)];
 
     [Fact]
     public void DescribeStructure_EndCity_ReturnsPiecesThatStartInItsChunk()
@@ -110,6 +112,23 @@ public sealed class CubiomesWorldGeneratorDetailsTests
         Assert.Contains(variants, variant => variant!.IsUnderground);
         Assert.Contains(variants, variant => !variant!.IsUnderground);
         Assert.All(variants, variant => Assert.InRange(variant!.Start, 1, 10));
+    }
+
+    [Theory]
+    [InlineData(StructureType.RuinedPortal, Dimension.Overworld)]
+    [InlineData(StructureType.RuinedPortalNether, Dimension.Nether)]
+    public void DescribeStructure_RuinedPortals_LieWhereTheGameMirrorsAndTurnsTheirTemplate(StructureType type, Dimension dimension)
+    {
+        const int orientations = 4 * 2;
+        const int sizes = 2;
+        using var generator = CreateGenerator(McVersion.V1_21_3, dimension);
+
+        var portals = generator.FindStructures(type, new BlockArea(-16384, -16384, 32768, 32768))
+            .Select(portal => (Position: portal, Variant: generator.DescribeStructure(type, portal).Variant ?? throw new InvalidOperationException("A ruined portal has no variant.")))
+            .ToArray();
+
+        Assert.Equal(sizes * orientations, portals.Select(portal => (portal.Variant.IsGiant, portal.Variant.Rotation, portal.Variant.IsMirrored)).Distinct().Count());
+        Assert.All(portals, portal => Assert.Equal(PlacePortalTemplate(portal.Position, portal.Variant), portal.Variant.Box));
     }
 
     [Fact]
@@ -360,6 +379,28 @@ public sealed class CubiomesWorldGeneratorDetailsTests
         var generator = new CubiomesWorldGenerator(version, GeneratorFlags.None);
         generator.Apply(dimension, Seed);
         return generator;
+    }
+
+    /// <summary>The blocks between two opposite corners of a portal's template, after the game has mirrored it along x and turned it around its middle.</summary>
+    private static BlockBox PlacePortalTemplate(BlockPos position, StructureVariant variant)
+    {
+        var (sizeX, sizeZ) = (variant.IsGiant ? _giantPortalTemplateSizes : _portalTemplateSizes)[variant.Start - 1];
+        var (middleX, middleZ) = (sizeX / 2, sizeZ / 2);
+        var (first, last) = (Place(0, 0), Place(sizeX - 1, sizeZ - 1));
+        return new BlockBox(Math.Min(first.X, last.X), 0, Math.Min(first.Z, last.Z), Math.Max(first.X, last.X), 0, Math.Max(first.Z, last.Z));
+
+        BlockPos Place(int templateX, int z)
+        {
+            var x = variant.IsMirrored ? -templateX : templateX;
+            var (placedX, placedZ) = variant.Rotation switch
+            {
+                0 => (x, z),
+                1 => (middleX + middleZ - z, middleZ - middleX + x),
+                2 => (2 * middleX - x, 2 * middleZ - z),
+                _ => (middleX - middleZ + z, middleX + middleZ - x),
+            };
+            return new BlockPos(position.X + placedX, position.Z + placedZ);
+        }
     }
 
     private static bool Contains(BlockBox box, int x, int z) => x >= box.MinX && x <= box.MaxX && z >= box.MinZ && z <= box.MaxZ;
