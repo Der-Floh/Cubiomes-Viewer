@@ -103,6 +103,7 @@ public sealed class StructureBiomeServiceTests : IDisposable
 
     [Theory]
     [InlineData(StructureType.Village, null)]
+    [InlineData(StructureType.RuinedPortal, null)]
     [InlineData(StructureType.AncientCity, -27)]
     public void Find_StructureKnownByItsStartPiece_IsInTheBiomesUnderItAtItsHeight(StructureType type, int? height)
     {

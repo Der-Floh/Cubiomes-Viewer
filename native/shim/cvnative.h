@@ -56,7 +56,8 @@ typedef struct cv_rules
     int32_t salts[CV_STRUCTURE_TYPES];
 } cv_rules;
 
-/* How one structure generates. The box is the first piece, relative to the structure position; its size is 0 when unknown.
+/* How one structure generates. The box is the first piece, relative to the structure position; its size is 0 when unknown
+   and negative along an axis on which a turned or mirrored ruined portal runs backwards from the block at x and z.
    dried_ghast is 1 for a nether fossil holding a dried ghast (1.21.6+); portal_eyes counts the eyes of ender a
    stronghold's end portal already holds (1.13+). */
 typedef struct cv_variant

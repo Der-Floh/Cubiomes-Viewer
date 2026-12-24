@@ -230,6 +230,19 @@ public sealed class SelectionViewModelTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Selection_RuinedPortalTurnedAround_ShowsItsSizeAndOutlinesItsFootprint()
+    {
+        _session.Version = McVersion.V1_21_3;
+
+        _map.Selection = CreateStructureSelection(StructureType.RuinedPortal, new BlockPos(-896, -544));
+        await TestWait.UntilAsync(() => !_selection.IsLoading, "The size of the ruined portal was not read in time.");
+
+        Assert.Contains("Size: 8 × 9 blocks", _selection.Details);
+        Assert.Equal([new BlockBox(-895, 0, -544, -888, 0, -536)], _selection.Boxes);
+        Assert.Empty(GetErrors());
+    }
+
+    [AvaloniaFact]
     public async Task Selection_ChangedWhileDetailsLoad_ShowsOnlyTheLatestMarker()
     {
         _session.Dimension = Dimension.End;

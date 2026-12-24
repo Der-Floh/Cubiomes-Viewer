@@ -55,7 +55,7 @@ internal static class ReferenceStructureHash
     /// <summary>Variants and pieces of every structure of the listed types inside the area.</summary>
     public static IReadOnlyList<StructureCase> DetailCases { get; } =
     [
-        new("1.21 Overworld", McVersion.V1_21_3, Dimension.Overworld, _wideArea, 0x4d86f7b8,
+        new("1.21 Overworld", McVersion.V1_21_3, Dimension.Overworld, _wideArea, 0x664c111a,
             StructureType.Village, StructureType.RuinedPortal, StructureType.Igloo, StructureType.AncientCity, StructureType.TrialChambers, StructureType.DesertPyramid),
         new("26.3 Overworld", McVersion.V26_3, Dimension.Overworld, _wideArea, 0xc4b322fd, StructureType.AbandonedCamp),
         new("1.21 Nether", McVersion.V1_21_3, Dimension.Nether, _detailArea, 0xbbb192c2, StructureType.Fortress, StructureType.Bastion),
