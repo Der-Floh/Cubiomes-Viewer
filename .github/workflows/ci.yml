@@ -1,7 +1,6 @@
 name: CI
 
-# Pushes run only for main, so a pull request runs once; pull requests leave out the macOS jobs, which the push
-# to main after the merge runs.
+# Pushes run only for main, so a pull request runs once. The web, Android and macOS builds run only for a release.
 on:
   push:
     branches: [main]
@@ -17,9 +16,7 @@ permissions:
 env:
   DOTNET_NOLOGO: "true"
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
-  PACKAGE_NAME: CubiomesViewer
   DESKTOP_PROJECT: Cubiomes_Viewer.Desktop/Cubiomes_Viewer.Desktop.csproj
-  ANDROID_PROJECT: Cubiomes_Viewer.Android/Cubiomes_Viewer.Android.csproj
 
 jobs:
   test:
@@ -29,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["windows-latest", "ubuntu-latest"]' || '["windows-latest", "ubuntu-latest", "macos-latest"]') }}
+        os: [windows-latest, ubuntu-latest]
 
     steps:
       - name: Checkout
@@ -54,81 +51,14 @@ jobs:
         if: runner.os == 'Windows'
         run: dotnet test Cubiomes_Viewer.Tests -c Release -clp:ForceConsoleColor
 
-  browser:
-    name: Publish web
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          submodules: true
-
-      - name: Setup .NET
-        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
-
-      - name: Install wasm-tools
-        run: dotnet workload install wasm-tools
-
-      - name: Publish
-        run: dotnet publish Cubiomes_Viewer.Browser -c Release -o publish-output -clp:ForceConsoleColor
-
-      - name: Check the worker was published with the app
-        run: test -f publish-output/wwwroot/worker/worker.js
-
-  package:
-    name: Package win-x64
-    runs-on: windows-latest
-
-    env:
-      PREVIEW_VERSION: 0.0.1
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          submodules: true
-
-      - name: Setup .NET
-        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
-
-      - name: Publish
-        id: publish
-        uses: Der-Floh/Der-Floh/.github/actions/dotnet-publish@v1
-        with:
-          project-path: ${{ env.DESKTOP_PROJECT }}
-          runtime: win-x64
-          version: ${{ env.PREVIEW_VERSION }}
-          publish-profile: release
-
-      - name: Pack
-        id: pack
-        uses: Der-Floh/Der-Floh/.github/actions/velopack-pack@v1
-        with:
-          project-path: ${{ env.DESKTOP_PROJECT }}
-          publish-dir: ${{ steps.publish.outputs.dir }}
-          runtime: win-x64
-          version: ${{ env.PREVIEW_VERSION }}
-          author: Der_Floh
-          package-name: ${{ env.PACKAGE_NAME }}
-          splash-image: Cubiomes_Viewer/Assets/icon-x256.png
-          output-dir: artifacts
-
-      - name: Verify installer
-        uses: Der-Floh/Der-Floh/.github/actions/verify-velopack@v1
-        with:
-          setup-path: ${{ steps.pack.outputs.setup-path }}
-          package-name: ${{ env.PACKAGE_NAME }}
-          version: ${{ env.PREVIEW_VERSION }}
-
   aot:
     name: AOT ${{ matrix.runtime }}
-    runs-on: ${{ startsWith(matrix.runtime, 'osx-') && 'macos-latest' || startsWith(matrix.runtime, 'win-') && 'windows-latest' || 'ubuntu-latest' }}
+    runs-on: ${{ startsWith(matrix.runtime, 'win-') && 'windows-latest' || 'ubuntu-latest' }}
 
     strategy:
       fail-fast: false
       matrix:
-        runtime: ${{ fromJSON(github.event_name == 'pull_request' && '["linux-x64", "win-arm64"]' || '["linux-x64", "win-arm64", "osx-arm64", "osx-x64"]') }}
+        runtime: [win-x64, win-arm64, linux-x64]
 
     env:
       CLI_PROJECT: Cubiomes_Viewer.Cli/Cubiomes_Viewer.Cli.csproj
@@ -166,41 +96,12 @@ jobs:
           }
 
       - name: Self-test the CLI
-        if: matrix.runtime == 'linux-x64' || matrix.runtime == 'osx-arm64'
+        if: matrix.runtime != 'win-arm64'
+        shell: bash
         run: '"$RUNNER_TEMP/aot/cli/cubiomes-viewer-cli" --selftest'
 
-  android:
-    name: Package Android
-    runs-on: ubuntu-latest
-
-    env:
-      PREVIEW_VERSION: 0.0.1
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          submodules: true
-
-      - name: Setup .NET
-        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
-
-      - name: Publish
-        id: publish
-        uses: Der-Floh/Der-Floh/.github/actions/android-publish@v1
-        with:
-          project-path: ${{ env.ANDROID_PROJECT }}
-          version: ${{ env.PREVIEW_VERSION }}
-          apk-path: artifacts/${{ env.PACKAGE_NAME }}-android.apk
-          allow-debug-key: true
-
-      - name: Check the APK has the generator for both processors
-        env:
-          APK_PATH: ${{ steps.publish.outputs.apk-path }}
-        run: test "$(unzip -l "$APK_PATH" | grep -cE 'lib/(arm64-v8a|x86_64)/libcvnative\.so$')" -eq 2
-
   automerge:
-    needs: [test, browser, package, aot, android]
+    needs: [test, aot]
     permissions:
       contents: write
       pull-requests: write
