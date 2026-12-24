@@ -1,7 +1,8 @@
 name: CI
 
-# Pushes run only for main, so a pull request runs once. The Android and macOS builds run only for a release. The web build
-# also runs for Dependabot's pull requests, as these merge by themselves and some updates break nothing but the web version.
+# Pushes run only for main, so a pull request runs once. The Android and macOS builds run only for a release. Pull requests
+# leave out the web build, which the push to main after the merge runs, except for Dependabot's: these merge by themselves,
+# and some updates break nothing but the web version.
 on:
   push:
     branches: [main]
@@ -54,7 +55,7 @@ jobs:
 
   browser:
     name: Publish web
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: github.event_name == 'push' || github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
 
     steps:
