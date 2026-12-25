@@ -125,8 +125,10 @@ jobs:
         shell: bash
         run: '"$RUNNER_TEMP/aot/cli/cubiomes-viewer-cli" --selftest'
 
+  # An update of cubiomes can change maps and search results without failing a test, so it is merged by hand.
   automerge:
     needs: [test, browser, aot]
+    if: ${{ !startsWith(github.head_ref, 'dependabot/submodules/') }}
     permissions:
       contents: write
       pull-requests: write
