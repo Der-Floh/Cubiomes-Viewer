@@ -27,7 +27,7 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
     <PackageVersion Include="System.CommandLine" Version="3.0.1" />
-    <PackageVersion Include="System.IO.Hashing" Version="11.0.0" />
+    <PackageVersion Include="System.IO.Hashing" Version="11.0.1" />
     <PackageVersion Include="Velopack" Version="1.2.161" />
     <!-- Test packages -->
     <!-- xunit.v3 stays on 3.x: Avalonia.Headless.XUnit 12.1 is built against it, and 4.x runs only on Microsoft.Testing.Platform, not under VSTest's dotnet test -->
