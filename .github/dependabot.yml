@@ -26,3 +26,12 @@ updates:
       microsoft-extensions:
         patterns:
           - Microsoft.Extensions.*
+
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: native/cubiomes
+    commit-message:
+      prefix: deps

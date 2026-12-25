@@ -41,6 +41,7 @@ internal static class ReferenceBiomeHash
     /// </summary>
     public static IReadOnlyList<(McVersion Version, uint Hash)> RecordedOverworldHashes { get; } =
     [
+        (McVersion.V26_4, 0x198f024f),
         (McVersion.V26_3, 0xa8fe92e3),
         (McVersion.V26_2, 0x043cc9a7),
         (McVersion.V1_21_5, 0x2b8ce80d),

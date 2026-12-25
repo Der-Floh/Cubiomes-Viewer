@@ -131,13 +131,15 @@ public sealed class CubiomesWorldGeneratorDetailsTests
         Assert.All(portals, portal => Assert.Equal(PlacePortalTemplate(portal.Position, portal.Variant), portal.Variant.Box));
     }
 
-    [Fact]
-    public void DescribeStructure_TypeWithoutDetails_ReturnsNoVariantAndNoPieces()
+    [Theory]
+    [InlineData(StructureType.Treasure)]
+    [InlineData(StructureType.OceanRuin)]
+    public void DescribeStructure_TypeWithoutDetails_ReturnsNoVariantAndNoPieces(StructureType type)
     {
         using var generator = CreateGenerator(McVersion.V1_21_3, Dimension.Overworld);
-        var treasure = generator.FindStructures(StructureType.Treasure, new BlockArea(0, 0, 4096, 4096))[0];
+        var structure = generator.FindStructures(type, new BlockArea(0, 0, 4096, 4096))[0];
 
-        var details = generator.DescribeStructure(StructureType.Treasure, treasure);
+        var details = generator.DescribeStructure(type, structure);
 
         Assert.Null(details.Variant);
         Assert.Empty(details.Pieces);

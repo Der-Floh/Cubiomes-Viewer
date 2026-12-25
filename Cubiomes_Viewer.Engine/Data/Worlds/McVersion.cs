@@ -42,4 +42,5 @@ public enum McVersion
     V26_1,
     V26_2,
     V26_3,
+    V26_4,
 }

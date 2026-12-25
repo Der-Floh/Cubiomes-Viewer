@@ -44,8 +44,8 @@ internal static class ReferenceLayerHash
         Heights("1.16 heights", McVersion.V1_16_5, Dimension.Overworld, 4, Side, 0xa2eeac81),
         Heights("1.16 heights at 1:16", McVersion.V1_16_5, Dimension.Overworld, 16, SparseSide, 0x749d92eb),
         Heights("1.7 heights", McVersion.V1_7_10, Dimension.Overworld, 4, Side, 0xe62c9380),
-        Heights("1.21 End heights", McVersion.V1_21_3, Dimension.End, 4, Side, 0xe55c9447),
-        Heights("1.21 End heights at 1:16", McVersion.V1_21_3, Dimension.End, 16, SparseSide, 0x2a3d2f84),
+        Heights("1.21 End heights", McVersion.V1_21_3, Dimension.End, 4, Side, 0x22991577),
+        Heights("1.21 End heights at 1:16", McVersion.V1_21_3, Dimension.End, 16, SparseSide, 0x5429fad4),
         Heights("1.9 End heights", McVersion.V1_9_4, Dimension.End, 4, Side, 0xe55c9447),
     ];
 

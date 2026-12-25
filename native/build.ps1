@@ -33,9 +33,10 @@ function Assert-Sources {
     }
 }
 
-# noise.c is compiled through shim\cv_noise.c; tests.c and tests\ are cubiomes' own test programs.
+# noise.c is compiled through shim\cv_noise.c; tests.c and tests\ are cubiomes' own test programs, and xradv.c is the
+# program that generated xrms.c.
 function Get-CubiomesSources {
-    $excluded = @((Join-Path $CubiomesRoot 'noise.c'), (Join-Path $CubiomesRoot 'tests.c'))
+    $excluded = @('noise.c', 'tests.c', 'xradv.c') | ForEach-Object { Join-Path $CubiomesRoot $_ }
     $testsDirectory = Join-Path $CubiomesRoot 'tests\'
     $cubiomes = Get-ChildItem $CubiomesRoot -Recurse -File -Filter '*.c' |
         Where-Object { $excluded -notcontains $_.FullName -and -not $_.FullName.StartsWith($testsDirectory, [StringComparison]::OrdinalIgnoreCase) } |

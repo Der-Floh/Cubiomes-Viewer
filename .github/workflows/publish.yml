@@ -1,11 +1,14 @@
 name: Publish Release
 
+# Every target uploads its own files, so that one without a runner does not hold up the others. Started by hand, this is a
+# trial that builds and checks every target without uploading anything.
 on:
   release:
     types: [published]
+  workflow_dispatch:
 
 concurrency:
-  group: publish-${{ github.event.release.tag_name }}
+  group: publish-${{ github.event.release.tag_name || github.ref_name }}
   cancel-in-progress: false
 
 permissions:
@@ -14,6 +17,7 @@ permissions:
 env:
   DOTNET_NOLOGO: "true"
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+  TAG: ${{ github.event.release.tag_name || 'v0.0.1' }}
   AUTHOR: Der_Floh
   PACKAGE_NAME: CubiomesViewer
   MAC_BUNDLE_ID: io.github.der-floh.cubiomesviewer
@@ -24,98 +28,56 @@ env:
   ICON_PNG: Cubiomes_Viewer/Assets/icon-x256.png
 
 jobs:
-  version:
-    name: Resolve version
-    runs-on: ubuntu-latest
+  win-x64:
+    name: Release win-x64
+    runs-on: windows-latest
 
-    permissions: {}
-
-    outputs:
-      value: ${{ steps.version.outputs.value }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+
       - name: Resolve version
         id: version
         uses: Der-Floh/Der-Floh/.github/actions/resolve-version@v1
         with:
-          tag: ${{ github.event.release.tag_name }}
-
-  windows:
-    name: Pack ${{ matrix.runtime }}
-    needs: version
-    runs-on: windows-latest
-
-    strategy:
-      matrix:
-        runtime: [win-x64, win-arm64]
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          submodules: true
-
-      - name: Setup .NET
-        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
-
-      - name: Publish
-        id: publish
-        uses: Der-Floh/Der-Floh/.github/actions/dotnet-publish@v1
-        with:
-          project-path: ${{ env.DESKTOP_PROJECT }}
-          runtime: ${{ matrix.runtime }}
-          version: ${{ needs.version.outputs.value }}
-          publish-profile: release
+          tag: ${{ env.TAG }}
 
       - name: Pack
-        uses: Der-Floh/Der-Floh/.github/actions/velopack-pack@v1
+        id: pack
+        uses: ./.github/actions/pack-desktop
         with:
-          project-path: ${{ env.DESKTOP_PROJECT }}
-          publish-dir: ${{ steps.publish.outputs.dir }}
-          runtime: ${{ matrix.runtime }}
-          version: ${{ needs.version.outputs.value }}
-          author: ${{ env.AUTHOR }}
-          package-name: ${{ env.PACKAGE_NAME }}
-          splash-image: ${{ env.ICON_PNG }}
-          output-dir: artifacts
-
-      - name: Upload packages
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-${{ matrix.runtime }}
-          path: artifacts/
-          if-no-files-found: error
-          retention-days: 3
-
-  verify-windows:
-    name: Verify ${{ matrix.runtime }}
-    needs: [version, windows]
-    runs-on: ${{ endsWith(matrix.runtime, 'arm64') && 'windows-11-arm' || 'windows-latest' }}
-
-    permissions: {}
-
-    strategy:
-      matrix:
-        runtime: [win-x64, win-arm64]
-
-    steps:
-      - name: Download packages
-        uses: actions/download-artifact@v8
-        with:
-          name: release-${{ matrix.runtime }}
-          path: artifacts
+          runtime: win-x64
+          version: ${{ steps.version.outputs.value }}
 
       - name: Verify installer
         uses: Der-Floh/Der-Floh/.github/actions/verify-velopack@v1
         with:
-          setup-path: artifacts/${{ env.PACKAGE_NAME }}-${{ matrix.runtime }}-Setup.exe
+          setup-path: ${{ steps.pack.outputs.setup-path }}
           package-name: ${{ env.PACKAGE_NAME }}
-          version: ${{ needs.version.outputs.value }}
+          version: ${{ steps.version.outputs.value }}
 
-  linux:
-    name: Pack linux-x64
-    needs: version
-    runs-on: ubuntu-latest
+      - name: Upload to release
+        if: github.event_name == 'release'
+        uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1
+        with:
+          files: ${{ steps.pack.outputs.files }}
+
+  pack-win-arm64:
+    name: Pack win-arm64
+    runs-on: windows-latest
+
+    outputs:
+      version: ${{ steps.version.outputs.value }}
 
     steps:
       - name: Checkout
@@ -126,200 +88,31 @@ jobs:
       - name: Setup .NET
         uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
 
-      - name: Build the native library for glibc 2.28
-        run: bash native/build-manylinux.sh
-
-      - name: Publish for glibc 2.28
-        id: publish
-        env:
-          VERSION: ${{ needs.version.outputs.value }}
-        run: |
-          dir="$RUNNER_TEMP/publish/linux-x64"
-          bash native/publish-manylinux.sh "$DESKTOP_PROJECT" "$VERSION" "$dir"
-          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+      - name: Resolve version
+        id: version
+        uses: Der-Floh/Der-Floh/.github/actions/resolve-version@v1
+        with:
+          tag: ${{ env.TAG }}
 
       - name: Pack
-        uses: Der-Floh/Der-Floh/.github/actions/velopack-pack@v1
+        id: pack
+        uses: ./.github/actions/pack-desktop
         with:
-          project-path: ${{ env.DESKTOP_PROJECT }}
-          publish-dir: ${{ steps.publish.outputs.dir }}
-          runtime: linux-x64
-          version: ${{ needs.version.outputs.value }}
-          author: ${{ env.AUTHOR }}
-          package-name: ${{ env.PACKAGE_NAME }}
-          icon: ${{ env.ICON_PNG }}
-          categories: Utility
-          output-dir: artifacts
+          runtime: win-arm64
+          version: ${{ steps.version.outputs.value }}
 
-      - name: Upload packages
+      - name: Hand over to an ARM64 runner
         uses: actions/upload-artifact@v7
         with:
-          name: release-linux-x64
-          path: artifacts/
+          name: win-arm64
+          path: ${{ steps.pack.outputs.files }}
           if-no-files-found: error
           retention-days: 3
 
-  macos:
-    name: Pack ${{ matrix.runtime }}
-    needs: version
-    runs-on: macos-latest
-
-    strategy:
-      matrix:
-        runtime: [osx-arm64, osx-x64]
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          submodules: true
-
-      - name: Setup .NET
-        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
-
-      - name: Publish
-        id: publish
-        uses: Der-Floh/Der-Floh/.github/actions/dotnet-publish@v1
-        with:
-          project-path: ${{ env.DESKTOP_PROJECT }}
-          runtime: ${{ matrix.runtime }}
-          version: ${{ needs.version.outputs.value }}
-          publish-profile: release
-
-      - name: Pack
-        uses: Der-Floh/Der-Floh/.github/actions/velopack-pack@v1
-        with:
-          project-path: ${{ env.DESKTOP_PROJECT }}
-          publish-dir: ${{ steps.publish.outputs.dir }}
-          runtime: ${{ matrix.runtime }}
-          version: ${{ needs.version.outputs.value }}
-          author: ${{ env.AUTHOR }}
-          package-name: ${{ env.PACKAGE_NAME }}
-          icon: ${{ env.ICON_PNG }}
-          bundle-id: ${{ env.MAC_BUNDLE_ID }}
-          output-dir: artifacts
-
-      - name: Upload packages
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-${{ matrix.runtime }}
-          path: artifacts/
-          if-no-files-found: error
-          retention-days: 3
-
-  android:
-    name: Pack android
-    needs: version
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          submodules: true
-
-      - name: Setup .NET
-        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
-
-      - name: Publish
-        uses: Der-Floh/Der-Floh/.github/actions/android-publish@v1
-        with:
-          project-path: ${{ env.ANDROID_PROJECT }}
-          version: ${{ needs.version.outputs.value }}
-          apk-path: artifacts/${{ env.PACKAGE_NAME }}-android.apk
-          keystore-base64: ${{ secrets.ANDROID_KEYSTORE }}
-          keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
-          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
-
-      - name: Upload package
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-android
-          path: artifacts/
-          if-no-files-found: error
-          retention-days: 3
-
-  cli:
-    name: CLI ${{ matrix.runtime }}
-    needs: version
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        include:
-          - runtime: win-x64
-            os: windows-latest
-          - runtime: win-arm64
-            os: windows-latest
-          - runtime: linux-x64
-            os: ubuntu-latest
-          - runtime: osx-arm64
-            os: macos-latest
-          - runtime: osx-x64
-            os: macos-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          submodules: true
-
-      - name: Setup .NET
-        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
-
-      - name: Build the native library for glibc 2.28
-        if: matrix.runtime == 'linux-x64'
-        run: bash native/build-manylinux.sh
-
-      - name: Publish
-        id: publish
-        if: matrix.runtime != 'linux-x64'
-        uses: Der-Floh/Der-Floh/.github/actions/dotnet-publish@v1
-        with:
-          project-path: ${{ env.CLI_PROJECT }}
-          runtime: ${{ matrix.runtime }}
-          version: ${{ needs.version.outputs.value }}
-          publish-profile: release
-
-      - name: Publish for glibc 2.28
-        id: publish-linux
-        if: matrix.runtime == 'linux-x64'
-        env:
-          VERSION: ${{ needs.version.outputs.value }}
-        run: |
-          dir="$RUNNER_TEMP/publish/linux-x64"
-          bash native/publish-manylinux.sh "$CLI_PROJECT" "$VERSION" "$dir"
-          echo "dir=$dir" >> "$GITHUB_OUTPUT"
-
-      - name: Zip
-        if: runner.os == 'Windows'
-        uses: Der-Floh/Der-Floh/.github/actions/zip@v1
-        with:
-          path: ${{ steps.publish.outputs.dir }}
-          archive: artifacts/${{ env.CLI_NAME }}-${{ matrix.runtime }}.zip
-          folder-name: ${{ env.CLI_NAME }}
-
-      - name: Tar
-        if: runner.os != 'Windows'
-        uses: Der-Floh/Der-Floh/.github/actions/tar@v1
-        with:
-          path: ${{ steps.publish.outputs.dir || steps.publish-linux.outputs.dir }}
-          archive: artifacts/${{ env.CLI_NAME }}-${{ matrix.runtime }}.tar.gz
-          folder-name: ${{ env.CLI_NAME }}
-
-      - name: Upload archive
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-cli-${{ matrix.runtime }}
-          path: artifacts/
-          if-no-files-found: error
-          retention-days: 3
-
-  release:
-    name: Upload to release
-    needs: [verify-windows, linux, macos, android, cli]
-    runs-on: ubuntu-latest
+  win-arm64:
+    name: Release win-arm64
+    needs: pack-win-arm64
+    runs-on: windows-11-arm
 
     permissions:
       contents: write
@@ -330,26 +123,182 @@ jobs:
       - name: Download packages
         uses: actions/download-artifact@v8
         with:
-          pattern: release-*
+          name: win-arm64
           path: artifacts
-          merge-multiple: true
 
-      # Windows installs update themselves from the Portable zip, so vpk's update feed (the full packages and the releases, RELEASES and assets files) stays out.
+      - name: Verify installer
+        uses: Der-Floh/Der-Floh/.github/actions/verify-velopack@v1
+        with:
+          setup-path: artifacts/${{ env.PACKAGE_NAME }}-win-arm64-Setup.exe
+          package-name: ${{ env.PACKAGE_NAME }}
+          version: ${{ needs.pack-win-arm64.outputs.version }}
+
       - name: Upload to release
+        if: github.event_name == 'release'
+        uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1
+        with:
+          files: ./artifacts/*
+
+  linux-x64:
+    name: Release linux-x64
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+
+      - name: Resolve version
+        id: version
+        uses: Der-Floh/Der-Floh/.github/actions/resolve-version@v1
+        with:
+          tag: ${{ env.TAG }}
+
+      - name: Build the native library for glibc 2.28
+        run: bash native/build-manylinux.sh
+
+      - name: Publish for glibc 2.28
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          bash native/publish-manylinux.sh "$DESKTOP_PROJECT" "$VERSION" "$RUNNER_TEMP/publish"
+          bash native/publish-manylinux.sh "$CLI_PROJECT" "$VERSION" "$RUNNER_TEMP/publish-cli"
+
+      - name: Pack
+        id: pack
+        uses: Der-Floh/Der-Floh/.github/actions/velopack-pack@v1
+        with:
+          project-path: ${{ env.DESKTOP_PROJECT }}
+          publish-dir: ${{ runner.temp }}/publish
+          runtime: linux-x64
+          version: ${{ steps.version.outputs.value }}
+          author: ${{ env.AUTHOR }}
+          package-name: ${{ env.PACKAGE_NAME }}
+          icon: ${{ env.ICON_PNG }}
+          categories: Utility
+          output-dir: artifacts
+
+      - name: Tar the command line
+        id: tar
+        uses: Der-Floh/Der-Floh/.github/actions/tar@v1
+        with:
+          path: ${{ runner.temp }}/publish-cli
+          archive: artifacts/${{ env.CLI_NAME }}-linux-x64.tar.gz
+          folder-name: ${{ env.CLI_NAME }}
+
+      - name: Upload to release
+        if: github.event_name == 'release'
         uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1
         with:
           files: |
-            ./artifacts/${{ env.PACKAGE_NAME }}-*-Setup.exe
-            ./artifacts/${{ env.PACKAGE_NAME }}-*-Setup.pkg
-            ./artifacts/${{ env.PACKAGE_NAME }}-*-Portable.zip
-            ./artifacts/${{ env.PACKAGE_NAME }}-*.AppImage
-            ./artifacts/${{ env.PACKAGE_NAME }}-android.apk
-            ./artifacts/${{ env.CLI_NAME }}-*
+            ${{ steps.pack.outputs.portable-path }}
+            ${{ steps.tar.outputs.archive-path }}
+
+  macos:
+    name: Release macOS
+    runs-on: macos-latest
+
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+
+      - name: Resolve version
+        id: version
+        uses: Der-Floh/Der-Floh/.github/actions/resolve-version@v1
+        with:
+          tag: ${{ env.TAG }}
+
+      - name: Pack osx-arm64
+        id: arm64
+        uses: ./.github/actions/pack-desktop
+        with:
+          runtime: osx-arm64
+          version: ${{ steps.version.outputs.value }}
+
+      - name: Upload osx-arm64 to release
+        if: github.event_name == 'release'
+        uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1
+        with:
+          files: ${{ steps.arm64.outputs.files }}
+
+      - name: Pack osx-x64
+        id: x64
+        uses: ./.github/actions/pack-desktop
+        with:
+          runtime: osx-x64
+          version: ${{ steps.version.outputs.value }}
+
+      - name: Upload osx-x64 to release
+        if: github.event_name == 'release'
+        uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1
+        with:
+          files: ${{ steps.x64.outputs.files }}
+
+  android:
+    name: Release Android
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+
+      - name: Resolve version
+        id: version
+        uses: Der-Floh/Der-Floh/.github/actions/resolve-version@v1
+        with:
+          tag: ${{ env.TAG }}
+
+      - name: Publish
+        id: publish
+        uses: Der-Floh/Der-Floh/.github/actions/android-publish@v1
+        with:
+          project-path: ${{ env.ANDROID_PROJECT }}
+          version: ${{ steps.version.outputs.value }}
+          apk-path: artifacts/${{ env.PACKAGE_NAME }}-android.apk
+          keystore-base64: ${{ secrets.ANDROID_KEYSTORE }}
+          keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
+          key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Upload to release
+        if: github.event_name == 'release'
+        uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1
+        with:
+          files: ${{ steps.publish.outputs.apk-path }}
 
   winget:
     name: WinGet
-    needs: release
-    if: ${{ !github.event.release.prerelease }}
+    needs: [win-x64, win-arm64]
+    if: github.event_name == 'release' && !github.event.release.prerelease
 
     permissions:
       contents: read

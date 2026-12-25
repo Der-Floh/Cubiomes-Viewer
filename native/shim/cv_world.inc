@@ -19,7 +19,7 @@ static const SurfaceNoise *cv_surface(cv_world *world)
 {
     if (!world->has_surface)
     {
-        initSurfaceNoise(&world->surface, world->generator.dim, world->generator.seed);
+        initSurfaceNoise(&world->surface, world->generator.dim, world->generator.seed, world->generator.mc);
         world->has_surface = 1;
     }
     return &world->surface;

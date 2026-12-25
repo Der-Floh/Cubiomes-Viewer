@@ -9,8 +9,10 @@ public sealed class CubiomesWorldGeneratorTests
 {
     private const long AnchorSeed = 262;
     private const int MushroomFieldsBiomeId = 14;
+    private const int DarkForestBiomeId = 29;
     private const int EndHighlandsBiomeId = 42;
     private const int EndBarrensBiomeId = 43;
+    private const int LushCavesBiomeId = 175;
     private const int DappledForestBiomeId = 188;
     private const int ProbeSize = 8;
 
@@ -51,6 +53,31 @@ public sealed class CubiomesWorldGeneratorTests
         generator.Apply(Dimension.End, 856_461_443_495_910_397);
 
         Assert.Equal(expected, generator.GetBiomeAt(scale: 16, x: -371_136 >> 4, y: 0, z: -64 >> 4));
+    }
+
+    [Theory]
+    [InlineData(McVersion.V26_3, DarkForestBiomeId)]
+    [InlineData(McVersion.V26_4, LushCavesBiomeId)]
+    public void GetBiomeAt_TieOfMc262252_GoesToTheOtherBiomeOnce26_4FixesIt(McVersion version, int expected)
+    {
+        using var generator = new CubiomesWorldGenerator(version, GeneratorFlags.None);
+        generator.Apply(Dimension.Overworld, 0);
+
+        Assert.Equal(expected, generator.GetBiomeAt(scale: 4, x: -448, y: 16, z: -308));
+    }
+
+    [Theory]
+    [InlineData(McVersion.V1_16_5, 49)]
+    [InlineData(McVersion.V1_17_1, 51)]
+    public void GenerateSurface_EndColumnOfTheForkTerrainTest_IsHigherSinceTheNoiseChangedIn1_17(McVersion version, int expected)
+    {
+        using var generator = new CubiomesWorldGenerator(version, GeneratorFlags.None);
+        generator.Apply(Dimension.End, 0);
+        var surface = new short[1];
+
+        generator.GenerateSurface(new BlockArea(-108, 16, 1, 1), surface);
+
+        Assert.Equal(expected, surface[0]);
     }
 
     [Fact]

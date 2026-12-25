@@ -23,14 +23,15 @@ case "$rid" in
         ;;
 esac
 
-# noise.c is compiled through shim/cv_noise.c; tests.c and tests/ are cubiomes' own test programs.
+# noise.c is compiled through shim/cv_noise.c; tests.c and tests/ are cubiomes' own test programs, and xradv.c is the
+# program that generated xrms.c.
 collect_cubiomes_sources() {
     sources=("$native_root/shim/cv_noise.c")
     local file
     while IFS= read -r file; do
         sources+=("$file")
     done < <(find "$native_root/cubiomes" -name '*.c' ! -path "$native_root/cubiomes/tests/*" \
-        ! -path "$native_root/cubiomes/tests.c" ! -path "$native_root/cubiomes/noise.c" | LC_ALL=C sort)
+        ! -path "$native_root/cubiomes/tests.c" ! -path "$native_root/cubiomes/noise.c" ! -path "$native_root/cubiomes/xradv.c" | LC_ALL=C sort)
 }
 
 # Only libdeflate's compressor is used, and its match finder picks its SIMD code when it is compiled.

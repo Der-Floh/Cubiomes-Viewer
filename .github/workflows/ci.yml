@@ -1,6 +1,6 @@
 name: CI
 
-# Pushes run only for main, so a pull request runs once. The Android and macOS builds run only for a release. Pull requests
+# Pushes run only for main, so a pull request runs once. The Android and macOS builds run only in publish.yml. Pull requests
 # leave out the web build, which the push to main after the merge runs, except for Dependabot's: these merge by themselves,
 # and some updates break nothing but the web version.
 on:
@@ -125,8 +125,10 @@ jobs:
         shell: bash
         run: '"$RUNNER_TEMP/aot/cli/cubiomes-viewer-cli" --selftest'
 
+  # An update of cubiomes can change maps and search results without failing a test, so it is merged by hand.
   automerge:
     needs: [test, browser, aot]
+    if: ${{ !startsWith(github.head_ref, 'dependabot/submodules/') }}
     permissions:
       contents: write
       pull-requests: write

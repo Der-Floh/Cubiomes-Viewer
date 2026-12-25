@@ -56,6 +56,12 @@ public sealed class LootCatalogTests
         Assert.Contains(new LootItem("minecraft:enchanted_book", "Enchanted Book", CanBeEnchanted: true), items);
     }
 
+    [Theory]
+    [InlineData(McVersion.V26_3, false)]
+    [InlineData(McVersion.V26_4, true)]
+    public void GetItems_Igloo_ListsTheMusicDiscAddedIn26_4(McVersion version, bool expected)
+        => Assert.Equal(expected, _catalog.GetItems(StructureType.Igloo, version).Any(item => item.Id == "minecraft:music_disc_flurry"));
+
     [Fact]
     public void GetItems_ChainRenamedIn1219_HasTheNameOfTheVersion()
     {
@@ -97,6 +103,8 @@ public sealed class LootCatalogTests
     [InlineData(StructureType.Bastion, McVersion.V1_20_6)]
     [InlineData(StructureType.Outpost, McVersion.V1_21_9)]
     [InlineData(StructureType.AbandonedCamp, McVersion.V26_3)]
+    [InlineData(StructureType.AbandonedCamp, McVersion.V26_4)]
+    [InlineData(StructureType.Igloo, McVersion.V26_4)]
     public void Pickers_EverythingTheContainersRoll_IsOffered(StructureType type, McVersion version)
     {
         using var generator = CreateGenerator(type, version);
