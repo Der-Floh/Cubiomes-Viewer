@@ -1,6 +1,5 @@
-/* The loot of structure chests, from the pieces cubiomes builds and its loot tables. The tables are shared static
-   objects that are not safe to use from several threads, so they are set up under a lock and every chest is rolled
-   on a copy. */
+/* The loot of structure chests, from the pieces cubiomes builds and its loot tables. A table is shared by all threads
+   and never changes once it is set up, but the library sets it up on its first use without a lock of its own. */
 
 #define CV_LOOT_SMALL_PIECES 16
 #define CV_LOOT_CHESTS_PER_PIECE 4
@@ -97,29 +96,21 @@ static void cv_find_loot_functions(void)
     cv_loot_known.ready = 1;
 }
 
-/* The shared table of a version, or NULL when the library has none for it; called with the lock held. */
+/* The shared table of a version, or NULL when the library has none for it. */
 static const LootTableContext *cv_find_loot_table(int table, int mc)
 {
-    LootTableContext *context = NULL;
-    if (!init_loot_table_name(&context, cv_loot_table_names[table], mc))
-        return NULL;
-    return context;
+    const LootTableContext *context = NULL;
+    cv_lock_loot();
+    int exists = init_loot_table_name(&context, cv_loot_table_names[table], mc);
+    cv_unlock_loot();
+    return exists ? context : NULL;
 }
 
-/* Rolls one chest on a copy of its table. */
-static int cv_roll_loot(int table, int mc, uint64_t seed, LootTableContext *rolled)
+static void cv_roll_loot(const LootTableContext *context, uint64_t seed, LootTableState *rolled)
 {
-    cv_lock_loot();
-    const LootTableContext *shared = cv_find_loot_table(table, mc);
-    if (shared)
-        *rolled = *shared;
-    cv_unlock_loot();
-    if (!shared)
-        return 0;
-
+    set_loot_prng_type(rolled, JAVA_RANDOM);
     set_loot_seed(rolled, seed);
-    generate_loot(rolled);
-    return 1;
+    generate_loot(context, rolled);
 }
 
 static int cv_loot_table_index(const char *name)
@@ -289,13 +280,13 @@ static int cv_stack_matches(const ItemStack *stack, int item, const cv_loot_quer
     return 0;
 }
 
-static int32_t cv_tally_container(cv_loot_sink *sink, LootTableContext *rolled)
+static int32_t cv_tally_container(cv_loot_sink *sink, const LootTableContext *context, const LootTableState *rolled)
 {
     int32_t matching = 0;
     for (int i = 0; i < rolled->generated_item_count; i++)
     {
         const ItemStack *stack = &rolled->generated_items[i];
-        if (stack->count > 0 && cv_stack_matches(stack, get_global_item_id(rolled, stack->item), sink->query))
+        if (stack->count > 0 && cv_stack_matches(stack, get_global_item_id(context, stack->item), sink->query))
             matching += stack->count;
     }
 
@@ -305,7 +296,8 @@ static int32_t cv_tally_container(cv_loot_sink *sink, LootTableContext *rolled)
     return CV_OK;
 }
 
-static int32_t cv_store_container(cv_loot_sink *sink, int32_t index, int table, Pos at, LootTableContext *rolled)
+static int32_t cv_store_container(cv_loot_sink *sink, int32_t index, int table, Pos at, const LootTableContext *context,
+    const LootTableState *rolled)
 {
     if (index >= sink->container_capacity || sink->stack_count + rolled->generated_item_count > sink->stack_capacity)
         return CV_ERR_CAPACITY;
@@ -324,7 +316,7 @@ static int32_t cv_store_container(cv_loot_sink *sink, int32_t index, int table, 
 
         cv_loot_stack *out = &sink->stacks[sink->stack_count++];
         memset(out, 0, sizeof(*out));
-        out->item = get_global_item_id(rolled, stack->item);
+        out->item = get_global_item_id(context, stack->item);
         out->count = stack->count;
         out->effect = stack->mob_effect.effect;
         out->effect_ticks = stack->mob_effect.duration;
@@ -358,7 +350,7 @@ static int32_t cv_roll_structure_loot(cv_world *world, int32_t stype, int32_t x,
 
     int32_t containers = 0;
     int32_t result = CV_OK;
-    LootTableContext rolled;
+    LootTableState rolled;
     for (int i = 0; i < count && result == CV_OK; i++)
     {
         const Piece *piece = &found[i];
@@ -368,15 +360,17 @@ static int32_t cv_roll_structure_loot(cv_world *world, int32_t stype, int32_t x,
             int table = cv_loot_table_index(piece->lootTables[c]);
             if (table < 0)
                 continue;
-            if (!cv_roll_loot(table, world->generator.mc, piece->lootSeeds[c], &rolled))
+            const LootTableContext *context = cv_find_loot_table(table, world->generator.mc);
+            if (!context)
             {
                 result = CV_ERR_UNSUPPORTED;
                 break;
             }
 
+            cv_roll_loot(context, piece->lootSeeds[c], &rolled);
             result = sink->query
-                ? cv_tally_container(sink, &rolled)
-                : cv_store_container(sink, containers, table, piece->chestPoses[c], &rolled);
+                ? cv_tally_container(sink, context, &rolled)
+                : cv_store_container(sink, containers, table, piece->chestPoses[c], context, &rolled);
             containers++;
         }
     }
@@ -457,6 +451,8 @@ static int cv_visit_loot_entries(int32_t stype, int mc, void (*visit)(const Loot
 
     cv_lock_loot();
     cv_find_loot_functions();
+    cv_unlock_loot();
+
     int supported = 1;
     for (int t = 0; t < table_count && supported; t++)
     {
@@ -483,7 +479,6 @@ static int cv_visit_loot_entries(int32_t stype, int mc, void (*visit)(const Loot
             }
         }
     }
-    cv_unlock_loot();
     return supported;
 }
 
@@ -634,11 +629,9 @@ int32_t cv_loot_supported(int32_t stype, int32_t mc)
     if (!getStructureSaltConfig(stype, mc, biome, &salts))
         return 0;
 
-    cv_lock_loot();
     int supported = 1;
     for (int t = 0; t < table_count && supported; t++)
         supported = cv_find_loot_table(tables[t], mc) != NULL;
-    cv_unlock_loot();
     return supported;
 }
 

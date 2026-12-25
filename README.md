@@ -8,7 +8,7 @@ A cross-platform Minecraft Java Edition seed finder and biome map viewer, built 
 
 ## Features
 
-- **Biome map** of any seed from Beta 1.7 to 26.3, in the Overworld, Nether and End, with structures, strongholds, the spawn point and slime chunks marked.
+- **Biome map** of any seed from Beta 1.7 to 26.4, in the Overworld, Nether and End, with structures, strongholds, the spawn point and slime chunks marked.
 - **Structure details** on a click: the variant, the Y level, the rooms of larger structures and, if you turn it on, what the chests hold.
 - **More layers**: climate parameters, surface heights, rivers, ocean temperatures and where a structure type can generate, plus optional relief shading of the biome map.
 - **Seed search** for seeds that meet a list of conditions, in the app or from the command line.

@@ -15,6 +15,7 @@ public sealed class BiomeCatalogTests
     private const int SoulSandValley = 170;
     private const int BasaltDeltas = 173;
     private const int CherryGrove = 185;
+    private const int IceCaves = 189;
 
     private readonly BiomeCatalog _catalog = new();
 
@@ -30,6 +31,8 @@ public sealed class BiomeCatalogTests
     [InlineData(McVersion.V1_21_3, Dimension.Overworld, Plains, true)]
     [InlineData(McVersion.V1_21_3, Dimension.Overworld, CherryGrove, true)]
     [InlineData(McVersion.V1_19_2, Dimension.Overworld, CherryGrove, false)]
+    [InlineData(McVersion.V26_3, Dimension.Overworld, IceCaves, false)]
+    [InlineData(McVersion.V26_4, Dimension.Overworld, IceCaves, true)]
     [InlineData(McVersion.V1_21_3, Dimension.Overworld, NetherWastes, false)]
     [InlineData(McVersion.V1_21_3, Dimension.Overworld, DeepWarmOcean, false)]
     [InlineData(McVersion.V1_21_3, Dimension.Nether, NetherWastes, true)]

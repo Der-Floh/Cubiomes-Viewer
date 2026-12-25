@@ -13,13 +13,14 @@ public sealed class CubiomesWorldGeneratorLootTests
     private const int StacksPerContainer = 27;
     private const int MaxStackSize = 64;
     private const int StructuresPerCheck = 8;
+    private const int StrongholdsPerCheck = 32;
     private const int ParallelGenerators = 8;
     private static readonly BlockArea _area = new(-2048, -2048, 4096, 4096);
 
     private static readonly McVersion[] _sweptVersions =
     [
         McVersion.V1_13_2, McVersion.V1_14_4, McVersion.V1_16_1, McVersion.V1_16_5, McVersion.V1_18_2,
-        McVersion.V1_20_6, McVersion.V1_21_3, McVersion.V1_21_9, McVersion.V26_3,
+        McVersion.V1_20_6, McVersion.V1_21_3, McVersion.V1_21_9, McVersion.V26_3, McVersion.V26_4,
     ];
 
     private static readonly Dictionary<StructureType, string[]> _tables = new()
@@ -101,6 +102,30 @@ public sealed class CubiomesWorldGeneratorLootTests
         Assert.True(containers.Length >= 2);
         Assert.Equal("barrels/abandoned_camp_barrel", containers[0].Table);
         Assert.Equal(LootContainerKind.Barrel, containers[0].Kind);
+    }
+
+    [Theory]
+    [InlineData(McVersion.V1_13_2, false, false)]
+    [InlineData(McVersion.V1_14_4, true, false)]
+    [InlineData(McVersion.V1_19_4, true, false)]
+    [InlineData(McVersion.V1_20_6, true, false)]
+    [InlineData(McVersion.V1_21_1, true, true)]
+    [InlineData(McVersion.V26_4, true, true)]
+    public void FindLoot_StrongholdLibraries_HoldBooksWithTheEnchantmentsOfTheVersion(McVersion version, bool knowsCrossbows, bool knowsMaces)
+    {
+        using var generator = CreateGenerator(version, Dimension.Overworld, Seed);
+
+        var enchantments = StructureSamples.FindSome(generator, StructureType.Stronghold, StrongholdsPerCheck)
+            .SelectMany(stronghold => Known(generator.FindLoot(StructureType.Stronghold, stronghold)).Containers)
+            .Where(container => container.Table == "chests/stronghold_library")
+            .SelectMany(library => library.Stacks)
+            .SelectMany(stack => stack.Enchantments)
+            .Select(enchantment => enchantment.Enchantment)
+            .ToHashSet(StringComparer.Ordinal);
+
+        Assert.Contains("minecraft:sharpness", enchantments);
+        Assert.Equal(knowsCrossbows, enchantments.Overlaps(["minecraft:piercing", "minecraft:quick_charge", "minecraft:multishot"]));
+        Assert.Equal(knowsMaces, enchantments.Overlaps(["minecraft:density", "minecraft:breach"]));
     }
 
     [Theory]

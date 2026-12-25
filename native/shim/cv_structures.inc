@@ -362,6 +362,9 @@ static int32_t cv_find_structure_variant(cv_world *world, int32_t stype, int32_t
         return 0;
     if (stype == Stronghold)
         return cv_find_stronghold_variant(world, x, z, variant);
+    /* getVariant only hands the biome back for an ocean ruin. */
+    if (stype == Ocean_Ruin)
+        return 0;
 
     Pos pos = {x, z};
     StructureVariant found;

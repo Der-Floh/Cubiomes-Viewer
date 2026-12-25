@@ -24,6 +24,7 @@ public sealed class MapExportServiceTests : IDisposable
     private const int NewestExportSide = 2000;
     private const byte EndHighlandsBiomeId = 42;
     private const byte DappledForestBiomeId = 188;
+    private const byte IceCavesBiomeId = 189;
 
     private static readonly BlockArea _area = new(-1000, -700, 2000, 1500);
     private static readonly TileStyle _relief = new(BiomeRelief: true);
@@ -130,12 +131,12 @@ public sealed class MapExportServiceTests : IDisposable
 
     public static TheoryData<string, McVersion, Dimension, LayerMode, int, HeightStyle, StructureType?, string> FixedExports() => new()
     {
-        { "biomes 1.21.3", McVersion.V1_21_3, Dimension.Overworld, LayerMode.Biomes, 4, HeightStyle.Shaded, null, "39ac7531f4224dc63464589d7c5e380372f506eaf69456d5dc98245bb34d24ae" },
-        { "biomes 1.12.2", McVersion.V1_12_2, Dimension.Overworld, LayerMode.Biomes, 16, HeightStyle.Shaded, null, "7d2c102daf2ae68d29ea5b365aa4b09b29d3e179e2dd3383e2e79a672b86c563" },
+        { "biomes 1.21.3", McVersion.V1_21_3, Dimension.Overworld, LayerMode.Biomes, 4, HeightStyle.Shaded, null, "ab46629e8324626be9a7ea8267ebc57d625c598ddb2c2feddc4a444652525c63" },
+        { "biomes 1.12.2", McVersion.V1_12_2, Dimension.Overworld, LayerMode.Biomes, 16, HeightStyle.Shaded, null, "b2234b75704b8666882291ca5cab03deec78f95ea3555d59cbeeea3ac58f9188" },
         { "biomes Beta 1.7", McVersion.Beta1_7, Dimension.Overworld, LayerMode.Biomes, 16, HeightStyle.Shaded, null, "b8def5f7048a285ec627169a31d599fd533d7cdb9b9ea2501aba6cf3e640f30d" },
         { "nether 1.16.5", McVersion.V1_16_5, Dimension.Nether, LayerMode.Biomes, 4, HeightStyle.Shaded, null, "bb10d17aa07a9bff03da7dbbd1c9abc923016ffb963b2cba64bb90224f32b98a" },
         { "end 1.21.3", McVersion.V1_21_3, Dimension.End, LayerMode.Biomes, 16, HeightStyle.Shaded, null, "786212517e729f92f18ed60c6ec6f4ed1dec1580e7e3f5bc1594a40670f9b965" },
-        { "village potential 1.20.6", McVersion.V1_20_6, Dimension.Overworld, LayerMode.StructurePotential, 16, HeightStyle.Shaded, StructureType.Village, "21dc46a1aa2034d64528fe6d651b2ea3ca158df835c40aff4466860f2f891a3a" },
+        { "village potential 1.20.6", McVersion.V1_20_6, Dimension.Overworld, LayerMode.StructurePotential, 16, HeightStyle.Shaded, StructureType.Village, "9e3599f1d7700a3932ffaad3c71282e6782640dac0b42d6df550c4261575851c" },
         { "ocean temperature 1.16.5", McVersion.V1_16_5, Dimension.Overworld, LayerMode.OceanTemperature, 16, HeightStyle.Shaded, null, "581fb5969189e8bd0fee5834bcba838d7fe0a5b4adc00a253a8c99260e26cc28" },
         { "temperature 1.18.2", McVersion.V1_18_2, Dimension.Overworld, LayerMode.Temperature, 16, HeightStyle.Shaded, null, "bd1f86bb8d4666a2f3a20be94e804efdd9c955fa1169b757ab01f9766ea49b17" },
         { "height shaded 1.21.3", McVersion.V1_21_3, Dimension.Overworld, LayerMode.Height, 16, HeightStyle.Shaded, null, "273cb4e237ea7c100de98c8291fa115b19eef67d39b4d07330b1370c1fb38d35" },
@@ -158,24 +159,25 @@ public sealed class MapExportServiceTests : IDisposable
         { "shaded biomes 1.21.3", McVersion.V1_21_3, Dimension.Overworld, 4, "e41c5a2b6375c4fc3a3d16812b05f1d4e1e6669bbe4176aeaec95fc27f2a3095" },
         { "shaded biomes 1.21.3 at 1:1", McVersion.V1_21_3, Dimension.Overworld, 1, "02a16837ee3cbd8007b1398cec7ed76f3280828cd5e3317d0290fd9c989edfc9" },
         { "shaded biomes 1.12.2", McVersion.V1_12_2, Dimension.Overworld, 16, "967d4b6622714c2bbe552b827056b72ca5e06d113cee94ac426a082989b72915" },
-        { "shaded end 1.21.3", McVersion.V1_21_3, Dimension.End, 16, "25dfa22471bd2c260bc9390ce08b6b95e5cacfdd3f095fa14957489198ac0a4c" },
+        { "shaded end 1.21.3", McVersion.V1_21_3, Dimension.End, 16, "710d12e6fa8606a0a8a877ee7058afa26f6f6841f8b9dd6a3af92435bfba58a9" },
     };
 
-    public static TheoryData<string, Dimension, int, int, int, byte, string> FixedNewestExports() => new()
+    public static TheoryData<string, McVersion, Dimension, int, int, int, byte, string> FixedNewestExports() => new()
     {
-        { "dappled forest 26.3", Dimension.Overworld, 4, -1200, 500, DappledForestBiomeId, "d103ec612448185aeba8b2d3b469c60d6f6bf08176de9ce97bcb42947eeb3ac6" },
-        { "end ring 26.3", Dimension.End, 16, -372_000, -1000, EndHighlandsBiomeId, "943424a7df4ad34843b63b04f4f1b31407063878c58d7200936a9feed93bcb73" },
+        { "dappled forest 26.3", McVersion.V26_3, Dimension.Overworld, 4, -1200, 500, DappledForestBiomeId, "7714f05aa63d1d64db879295540d036ec84079fb54ab21decb48c966ea46a653" },
+        { "end ring 26.3", McVersion.V26_3, Dimension.End, 16, -372_000, -1000, EndHighlandsBiomeId, "943424a7df4ad34843b63b04f4f1b31407063878c58d7200936a9feed93bcb73" },
+        { "ice caves 26.4", McVersion.V26_4, Dimension.Overworld, 4, -8900, 4200, IceCavesBiomeId, "9e1fdfeb4e35bca2991ed68f5ddfd3f2053c771b27015fe1c7731c887b8a26a6" },
     };
 
     [Theory]
     [MemberData(nameof(FixedNewestExports))]
-    public async Task Export_OfTheNewestVersion_ShowsWhatItShowedWhenItWasRecorded(string name, Dimension dimension, int scale, int x, int z, byte shownBiome, string expectedHash)
+    public async Task Export_OfTheNewestVersions_ShowsWhatItShowedWhenItWasRecorded(string name, McVersion version, Dimension dimension, int scale, int x, int z, byte shownBiome, string expectedHash)
     {
-        var request = Request(World(262, McVersion.V26_3, dimension), LayerMode.Biomes, scale) with { Area = new BlockArea(x, z, NewestExportSide, NewestExportSide) };
+        var request = Request(World(262, version, dimension), LayerMode.Biomes, scale) with { Area = new BlockArea(x, z, NewestExportSide, NewestExportSide) };
 
         var image = PngReader.Read(await ExportAsync(request));
 
-        var shown = _services.GetRequiredService<ITileColorizer>().GetBiomeColors(default, McVersion.V26_3)[shownBiome];
+        var shown = _services.GetRequiredService<ITileColorizer>().GetBiomeColors(default, version)[shownBiome];
         Assert.Contains(image.GetColors().Chunk(3), pixel => pixel[0] == shown.Red && pixel[1] == shown.Green && pixel[2] == shown.Blue);
         Assert.True(expectedHash == image.ContentHash, $"{name}: {image.ContentHash}");
     }
