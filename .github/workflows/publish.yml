@@ -289,6 +289,11 @@ jobs:
           key-alias: ${{ secrets.ANDROID_KEY_ALIAS }}
           key-password: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
+      - name: Verify the app starts
+        uses: ./.github/actions/verify-android
+        with:
+          apk-path: ${{ steps.publish.outputs.apk-path }}
+
       - name: Upload to release
         if: github.event_name == 'release'
         uses: Der-Floh/Der-Floh/.github/actions/github-release-upload@v1

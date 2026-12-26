@@ -1,0 +1,73 @@
+name: Verify Android App
+description: Starts the app of an APK in an emulator and checks that it shows its first screen and keeps running
+
+inputs:
+  apk-path:
+    description: Path of the APK to verify. It must support x86_64, which the emulator runs
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Let the emulator use KVM
+      shell: bash
+      run: sudo chmod 666 /dev/kvm
+
+    - name: Start an emulator
+      shell: bash
+      env:
+        IMAGE: system-images;android-36;aosp_atd;x86_64
+        ANDROID_AVD_HOME: ${{ runner.temp }}/avd
+      run: |
+        set -euo pipefail
+        tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+        log="$RUNNER_TEMP/emulator.log"
+        has_booted() { [[ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2> /dev/null)" == 1 ]]; }
+
+        mkdir -p "$ANDROID_AVD_HOME"
+        "$tools/sdkmanager" emulator "$IMAGE" > /dev/null
+        "$tools/avdmanager" create avd --name verify --package "$IMAGE" --device medium_phone > /dev/null
+        nohup "$ANDROID_HOME/emulator/emulator" -avd verify -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect > "$log" 2>&1 &
+        emulator=$!
+
+        deadline=$((SECONDS + 300))
+        until has_booted; do
+          if ! kill -0 "$emulator" 2> /dev/null || ((SECONDS >= deadline)); then
+            tail -n 40 "$log"
+            echo "::error::The emulator did not start."
+            exit 1
+          fi
+          sleep 2
+        done
+
+    - name: Start the app
+      shell: bash
+      env:
+        APK_PATH: ${{ inputs.apk-path }}
+      run: |
+        set -euo pipefail
+        adb() { "$ANDROID_HOME/platform-tools/adb" "$@"; }
+        is_shown() { [[ "$(adb logcat -d -s ActivityTaskManager)" == *"Displayed $package/"* ]]; }
+        has_crashed() { [[ "$(adb logcat -d -b crash)" == *"$package"* ]]; }
+        fail() {
+          adb logcat -d -b crash
+          echo "::error::$1"
+          exit 1
+        }
+
+        aapt2="$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n 1)"
+        package="$("$aapt2" dump packagename "$APK_PATH")"
+        adb install "$APK_PATH"
+        adb shell am start -n "$(adb shell cmd package resolve-activity --brief "$package" | tail -n 1)"
+
+        deadline=$((SECONDS + 120))
+        until is_shown; do
+          if has_crashed; then fail "$package crashed when it started."; fi
+          if ((SECONDS >= deadline)); then fail "$package did not show its first screen within two minutes."; fi
+          sleep 1
+        done
+
+        sleep 10
+        if has_crashed || ! adb shell pidof "$package" > /dev/null; then fail "$package stopped shortly after it started."; fi
+        echo "$package starts and keeps running."
+        adb emu kill

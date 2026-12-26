@@ -85,7 +85,8 @@ public sealed class AnalysisPanelViewTests : IDisposable
         structures.FilterBiomes = true;
         HeadlessInput.Render();
 
-        var label = FindAll<TextBlock>().Single(text => text.DataContext == structures.Picker && text.Text == structures.Picker.BiomesLabel);
+        var picker = Assert.IsType<BiomePickerViewModel>(structures.Picker);
+        var label = FindAll<TextBlock>().Single(text => text.DataContext == picker && text.Text == picker.BiomesLabel);
 
         var shown = Assert.NotNull(label.GetTransformedBounds());
         Assert.True(shown.Clip.Contains(shown.Bounds.TransformToAABB(shown.Transform)));

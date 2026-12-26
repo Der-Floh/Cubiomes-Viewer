@@ -54,9 +54,12 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
     [ObservableProperty]
     public partial bool FilterBiomes { get; set; }
 
-    /// <summary>Picks among the biomes of the dimension the map shows; every dimension keeps its own choice.</summary>
+    /// <summary>
+    /// Picks among the biomes of the dimension the map shows; every dimension keeps its own choice. It is made when the filter is
+    /// first turned on, as loading the icons of all biomes would slow down the start of the app.
+    /// </summary>
     [ObservableProperty]
-    public partial BiomePickerViewModel Picker { get; private set; }
+    public partial BiomePickerViewModel? Picker { get; private set; }
 
     [ObservableProperty]
     public partial ComboChoice<StructureBiomeMode>? SelectedMode { get; set; }
@@ -83,7 +86,7 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
     private readonly IStructureDescriptionService _descriptions;
     private readonly WorldSession _session;
     private readonly MapViewModel _map;
-    private readonly Dictionary<Dimension, BiomePickerViewModel> _pickers;
+    private readonly Dictionary<Dimension, BiomePickerViewModel> _pickers = [];
     private readonly HashSet<StructureType> _chosen = [];
     private bool _isChosenHere;
 
@@ -101,8 +104,6 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
         SelectedQuadType = QuadTypes[0];
         SelectedQuadQuality = QuadQualities[^1];
         SelectedMode = Modes[0];
-        _pickers = DimensionChoices.Create(styleService).ToDictionary(choice => choice.Value, choice => new BiomePickerViewModel(BiomeSet.Empty, choice.Value, session.Version, [choice], biomeCatalog, styleService));
-        Picker = _pickers[session.Dimension];
         ChooseTheMapsStructures();
         session.PropertyChanged += (_, args) =>
         {
@@ -146,9 +147,9 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
     {
         if (!FilterBiomes)
             return null;
-        if (Picker.Chosen.IsEmpty)
+        if (Picker is not { Chosen.IsEmpty: false } picker)
             throw new InvalidOperationException("Choose at least one biome for the structures to lie in.");
-        return new StructureBiomeFilter(Picker.Chosen, SelectedMode?.Value ?? StructureBiomeMode.Center);
+        return new StructureBiomeFilter(picker.Chosen, SelectedMode?.Value ?? StructureBiomeMode.Center);
     }
 
     private IEnumerable<StructureType> ChosenTypesOf(McVersion version, AnalysisView view)
@@ -202,11 +203,22 @@ public sealed partial class StructureAnalysisViewModel : AnalysisTabViewModel
             Types.Add(new MarkerToggleViewModel(info.Name, _styleService.GetStructureMarker(info.Type), _chosen.Contains(info.Type), isChosen => Choose(info.Type, isChosen)));
     }
 
+    partial void OnFilterBiomesChanged(bool value) => ShowPicker();
+
     private void ShowPicker()
     {
-        Picker = _pickers[_session.Dimension];
-        Picker.ShowVersion(_session.Version);
+        if (!FilterBiomes)
+            return;
+
+        if (_pickers.TryGetValue(_session.Dimension, out var picker))
+            picker.ShowVersion(_session.Version);
+        else
+            _pickers.Add(_session.Dimension, picker = CreatePicker(_session.Dimension));
+        Picker = picker;
     }
+
+    private BiomePickerViewModel CreatePicker(Dimension dimension)
+        => new(BiomeSet.Empty, dimension, _session.Version, [.. DimensionChoices.Create(_styleService).Where(choice => choice.Value == dimension)], _biomeCatalog, _styleService);
 
     /// <summary>Chooses the structures the map shows, which load after this tab is made, until types are chosen here.</summary>
     private void ChooseTheMapsStructures()

@@ -40,6 +40,7 @@ public sealed class AnalysisPanelViewModelTests : IDisposable
 
     private BiomeAnalysisViewModel Biomes => Assert.IsType<BiomeAnalysisViewModel>(_panel.Tabs[0]);
     private StructureAnalysisViewModel Structures => Assert.IsType<StructureAnalysisViewModel>(_panel.Tabs[1]);
+    private BiomePickerViewModel BiomePicker => Assert.IsType<BiomePickerViewModel>(Structures.Picker);
     private LocationAnalysisViewModel Locations => Assert.IsType<LocationAnalysisViewModel>(_panel.Tabs[2]);
     private RecordingNotificationService Notifications => (RecordingNotificationService)_services.GetRequiredService<INotificationService>();
     private MemoryStorageService Storage => (MemoryStorageService)_services.GetRequiredService<IStorageService>();
@@ -267,15 +268,42 @@ public sealed class AnalysisPanelViewModelTests : IDisposable
         ChooseBiomes("Desert");
 
         _session.Dimension = Dimension.Nether;
-        var inTheNether = (Offered: Structures.Picker.Biomes.Select(biome => biome.Name).ToList(), Chosen: Structures.Picker.Chosen);
+        var inTheNether = (Offered: BiomePicker.Biomes.Select(biome => biome.Name).ToList(), BiomePicker.Chosen);
         ChooseBiomes("Soul Sand Valley");
         _session.Version = McVersion.V1_21_3;
         _session.Dimension = Dimension.Overworld;
 
         Assert.Equal(["Basalt Deltas", "Crimson Forest", "Nether Wastes", "Soul Sand Valley", "Warped Forest"], inTheNether.Offered);
         Assert.True(inTheNether.Chosen.IsEmpty);
-        Assert.Equal(["Desert"], Structures.Picker.Biomes.Where(biome => biome.IsChecked).Select(biome => biome.Name));
-        Assert.Contains(Structures.Picker.Biomes, biome => biome.Name == "Cherry Grove");
+        Assert.Equal(["Desert"], BiomePicker.Biomes.Where(biome => biome.IsChecked).Select(biome => biome.Name));
+        Assert.Contains(BiomePicker.Biomes, biome => biome.Name == "Cherry Grove");
+    }
+
+    [AvaloniaFact]
+    public void Structures_UntilTheBiomeFilterIsTurnedOn_LoadNoBiomes()
+    {
+        _session.Version = McVersion.V1_21_3;
+        _session.Dimension = Dimension.Nether;
+
+        Assert.Null(Structures.Picker);
+
+        Structures.FilterBiomes = true;
+
+        Assert.Equal(["Basalt Deltas", "Crimson Forest", "Nether Wastes", "Soul Sand Valley", "Warped Forest"], BiomePicker.Biomes.Select(biome => biome.Name));
+    }
+
+    [AvaloniaFact]
+    public void Structures_VersionChangedWhileTheBiomeFilterIsOff_OfferItsBiomesOnceItIsOn()
+    {
+        _session.Version = McVersion.V1_16_5;
+        ChooseBiomes("Desert");
+
+        Structures.FilterBiomes = false;
+        _session.Version = McVersion.V1_21_3;
+        Structures.FilterBiomes = true;
+
+        Assert.Contains(BiomePicker.Biomes, biome => biome.Name == "Cherry Grove");
+        Assert.Equal(["Desert"], BiomePicker.Biomes.Where(biome => biome.IsChecked).Select(biome => biome.Name));
     }
 
     [AvaloniaFact]
@@ -452,7 +480,7 @@ public sealed class AnalysisPanelViewModelTests : IDisposable
     private void ChooseBiomes(params string[] names)
     {
         Structures.FilterBiomes = true;
-        foreach (var biome in Structures.Picker.Biomes)
+        foreach (var biome in BiomePicker.Biomes)
             biome.IsChecked = names.Contains(biome.Name);
     }
 
