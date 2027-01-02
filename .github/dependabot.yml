@@ -18,6 +18,9 @@ updates:
       interval: weekly
     commit-message:
       prefix: deps
+    ignore:
+      - dependency-name: Svg.Controls.Skia.Avalonia
+        versions: [">= 12.0.0.14"]
     groups:
       avalonia:
         patterns:
